@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Serenity Wellness and Relaxation
 
 A spa and wellness website with online appointment booking and an admin dashboard.
@@ -9,3 +10,6 @@ A spa and wellness website with online appointment booking and an admin dashboar
 
 ## Status
 Phase 1: planning and folder structure.
+=======
+# Spa-repo
+>>>>>>> 96d04220c8f1a9354e43351c1f2179ee9525d856
