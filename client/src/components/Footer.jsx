@@ -1,6 +1,14 @@
 import { Link } from "react-router-dom";
+import { LuMapPin, LuClock, LuPhone, LuMail, LuChevronRight } from "react-icons/lu";
 import Container from "./Container.jsx";
+import SocialLinks from "./SocialLinks.jsx";
 import { business } from "../config/business.js";
+
+const quickLinks = [
+  { to: "/services", label: "Services" },
+  { to: "/booking", label: "Book an Appointment" },
+  { to: "/contact", label: "Contact" },
+];
 
 function Footer() {
   return (
@@ -11,22 +19,31 @@ function Footer() {
             {business.name}
           </h3>
           <p className="mt-2">{business.tagline}</p>
+          <SocialLinks className="mt-6" />
         </div>
 
         <div>
           <h4 className="font-display text-xl font-semibold text-warm-white">
             Visit Us
           </h4>
-          <ul className="mt-2 space-y-1">
-            <li>{business.address}</li>
-            <li>{business.hours}</li>
-            <li>
-              <a className="underline" href={business.phoneLink}>
+          <ul className="mt-3 space-y-3">
+            <li className="flex items-start gap-3">
+              <LuMapPin className="mt-1 shrink-0 text-gold" size={18} />
+              <span>{business.address}</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <LuClock className="mt-1 shrink-0 text-gold" size={18} />
+              <span>{business.hours}</span>
+            </li>
+            <li className="flex items-center gap-3">
+              <LuPhone className="shrink-0 text-gold" size={18} />
+              <a className="hover:underline" href={business.phoneLink}>
                 {business.phone}
               </a>
             </li>
-            <li>
-              <a className="underline" href={`mailto:${business.email}`}>
+            <li className="flex items-center gap-3">
+              <LuMail className="shrink-0 text-gold" size={18} />
+              <a className="break-all hover:underline" href={`mailto:${business.email}`}>
                 {business.email}
               </a>
             </li>
@@ -37,24 +54,16 @@ function Footer() {
           <h4 className="font-display text-xl font-semibold text-warm-white">
             Explore
           </h4>
-          <ul className="mt-2 space-y-1">
-            <li><Link className="underline" to="/services">Services</Link></li>
-            <li><Link className="underline" to="/booking">Book an Appointment</Link></li>
-            <li><Link className="underline" to="/contact">Contact</Link></li>
-          </ul>
-          <div className="mt-4 flex flex-wrap gap-4">
-            {business.socials.map((s) => (
-              <a
-                key={s.name}
-                className="underline"
-                href={s.url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {s.name}
-              </a>
+          <ul className="mt-3 space-y-3">
+            {quickLinks.map((l) => (
+              <li key={l.to}>
+                <Link className="flex items-center gap-2 hover:underline" to={l.to}>
+                  <LuChevronRight className="text-gold" size={16} />
+                  {l.label}
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </Container>
 
