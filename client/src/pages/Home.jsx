@@ -1,12 +1,23 @@
+import Container from "../components/Container.jsx";
+import Button from "../components/Button.jsx";
+import SectionHeading from "../components/SectionHeading.jsx";
+
 function Home() {
   return (
-    <main className="px-6 py-16 text-center">
-      <h1 className="font-display text-4xl font-semibold md:text-6xl">
-        Serenity Wellness and Relaxation
-      </h1>
-      <p className="mx-auto mt-4 max-w-md text-lg">
-        Home page. The hero section arrives in Phase 3.
-      </p>
+    <main className="py-16">
+      <Container>
+        <SectionHeading
+          eyebrow="Welcome"
+          title="Serenity Wellness and Relaxation"
+          subtitle="Design system test. The real hero section arrives in Phase 3."
+        />
+        <div className="mt-8 flex flex-wrap justify-center gap-4">
+          <Button to="/booking">Book an Appointment</Button>
+          <Button to="/services" variant="outline">
+            Explore Services
+          </Button>
+        </div>
+      </Container>
     </main>
   );
 }
