@@ -1,6 +1,7 @@
 import { LuCheck, LuImage } from "react-icons/lu";
 import Container from "./Container.jsx";
 import SectionHeading from "./SectionHeading.jsx";
+import Reveal from "./Reveal.jsx";
 import { business } from "../config/business.js";
 
 const points = [
@@ -13,7 +14,7 @@ function Intro() {
   return (
     <section className="py-20">
       <Container className="grid items-center gap-12 md:grid-cols-2">
-        <div>
+        <Reveal>
           <SectionHeading
             eyebrow="Welcome"
             title="A calm space made just for you"
@@ -33,13 +34,17 @@ function Intro() {
               </li>
             ))}
           </ul>
-        </div>
+        </Reveal>
 
         {/* Placeholder until the business owner supplies a real photo */}
-        <div className="flex aspect-[4/3] flex-col items-center justify-center gap-3 rounded-3xl border border-gold/40 bg-gradient-to-br from-beige to-sage/30 text-center">
-          <LuImage size={40} className="text-sage-dark" />
-          <p className="px-6 text-sm">Placeholder: spa interior photo goes here</p>
-        </div>
+        <Reveal delay={0.2}>
+          <div className="flex aspect-[4/3] flex-col items-center justify-center gap-3 rounded-3xl border border-gold/40 bg-gradient-to-br from-beige to-sage/30 text-center">
+            <LuImage size={40} className="text-sage-dark" />
+            <p className="px-6 text-sm">
+              Placeholder: spa interior photo goes here
+            </p>
+          </div>
+        </Reveal>
       </Container>
     </section>
   );
