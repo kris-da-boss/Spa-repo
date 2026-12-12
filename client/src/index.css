@@ -13,6 +13,20 @@
 
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-body: "DM Sans", system-ui, sans-serif;
+
+  /* A gentle fade-and-rise entrance. Gives us the class `animate-fade-up`. */
+  --animate-fade-up: fade-up 0.9s ease-out both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
 html {
