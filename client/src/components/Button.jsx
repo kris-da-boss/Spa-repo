@@ -11,6 +11,10 @@ const variants = {
   primary: "bg-sage-dark text-warm-white hover:bg-brown",
   outline:
     "border border-sage-dark text-sage-dark hover:bg-sage-dark hover:text-warm-white",
+  // The two below are for dark backgrounds (like the call-to-action banner)
+  light: "bg-warm-white text-sage-dark hover:bg-beige",
+  "outline-light":
+    "border border-warm-white text-warm-white hover:bg-warm-white hover:text-sage-dark",
 };
 
 function Button({ to, href, variant = "primary", className = "", children, ...rest }) {
