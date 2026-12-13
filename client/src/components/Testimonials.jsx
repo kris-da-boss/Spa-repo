@@ -4,9 +4,9 @@ import Container from "./Container.jsx";
 import SectionHeading from "./SectionHeading.jsx";
 import Reveal from "./Reveal.jsx";
 
-// DEMO content: placeholder names, photos and text for the portfolio version.
-// Before launching for a real client, replace them with genuine customer
-// feedback (with the customer's permission).
+// DEMO content for the portfolio version. Before launching for a real client,
+// replace the names, photos and text with genuine customer feedback
+// (with the customer's permission).
 // Photos live in client/public/images/testimonials/ and are used as
 // /images/testimonials/<file>.
 const testimonials = [
@@ -25,8 +25,8 @@ const testimonials = [
     text: "A calm, clean space and a lovely, attentive therapist. My skin felt fresh and glowing afterwards.",
   },
   {
-    name: "Tolu A.",
-    photo: "/images/testimonials/tolu.jpg",
+    name: "Chris Wilson",
+    photo: "/images/testimonials/chris.jpg",
     treatment: "Aromatherapy",
     rating: 5,
     text: "Booking was easy and the whole visit felt unhurried. I'm already planning my next appointment.",
