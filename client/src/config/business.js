@@ -2,7 +2,7 @@
 // change the values here and the whole site updates.
 export const business = {
   name: "Serenity Wellness and Relaxation",
-  tagline: "Rest. Restore. Renew.",
+  tagline: "Relax • Rejuvenate • Renew",
   phone: "08134211169",
   phoneLink: "tel:08134211169",
   whatsappLink: "https://wa.me/2348134211169",
