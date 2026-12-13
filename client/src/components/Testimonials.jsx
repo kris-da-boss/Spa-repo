@@ -4,35 +4,37 @@ import Container from "./Container.jsx";
 import SectionHeading from "./SectionHeading.jsx";
 import Reveal from "./Reveal.jsx";
 
-// SAMPLE content for development only. These are NOT real customers or reviews.
-// Before launch, replace the names, photos and text with genuine feedback
-// (and permission) from real customers.
+// DEMO content: placeholder names, photos and text for the portfolio version.
+// Before launching for a real client, replace them with genuine customer
+// feedback (with the customer's permission).
+// Photos live in client/public/images/testimonials/ and are used as
+// /images/testimonials/<file>.
 const testimonials = [
   {
     name: "Amaka O.",
-    photo: "https://randomuser.me/api/portraits/women/44.jpg",
+    photo: "/images/testimonials/amaka.jpg",
     treatment: "Full body massage",
     rating: 5,
     text: "The massage was exactly what I needed after a long week. I left feeling lighter and completely relaxed.",
   },
   {
     name: "Zainab M.",
-    photo: "https://randomuser.me/api/portraits/women/68.jpg",
+    photo: "/images/testimonials/zainab.jpg",
     treatment: "Facial treatment",
     rating: 5,
     text: "A calm, clean space and a lovely, attentive therapist. My skin felt fresh and glowing afterwards.",
   },
   {
     name: "Tolu A.",
-    photo: "https://randomuser.me/api/portraits/men/32.jpg",
+    photo: "/images/testimonials/tolu.jpg",
     treatment: "Aromatherapy",
     rating: 5,
     text: "Booking was easy and the whole visit felt unhurried. I'm already planning my next appointment.",
   },
 ];
 
-// Shows the customer's photo. If the photo can't load, it falls back to
-// a circle with their first letter so the card never looks broken.
+// Shows the customer's photo. If the photo is missing or can't load, it falls
+// back to a circle with their first letter so the card never looks broken.
 function Avatar({ name, photo }) {
   const [failed, setFailed] = useState(false);
 
@@ -66,16 +68,12 @@ function Testimonials() {
             eyebrow="Testimonials"
             title="Kind words from our guests"
           />
-          <p className="mx-auto mt-4 w-fit rounded-full border border-gold/50 bg-beige px-4 py-1 text-center text-sm">
-            Sample testimonials, names and photos shown for demonstration only
-          </p>
         </Reveal>
 
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {testimonials.map((t, index) => (
             <Reveal key={t.name} delay={index * 0.15} className="h-full">
               <figure className="flex h-full flex-col rounded-2xl border border-gold/30 bg-warm-white p-6">
-                {/* Opening quotation mark, then the text, then the closing one */}
                 <FaQuoteLeft className="text-gold" size={22} />
 
                 <blockquote className="mt-3 flex-1">{t.text}</blockquote>
