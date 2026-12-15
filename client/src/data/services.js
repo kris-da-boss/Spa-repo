@@ -5,6 +5,8 @@
 // price:    a plain number in Naira
 // duration: minutes
 // image:    path inside client/public (null shows a placeholder tile)
+// video:    optional short clip that plays by itself on the card
+// poster:   optional still shown before the video plays (defaults to image)
 // featured: true puts it on the homepage
 //
 // DEMO prices and wording. Change them here when a real client arrives.
@@ -28,7 +30,8 @@ export const services = [
     ],
     duration: 60,
     price: 25000,
-    image: null,
+    image: "/images/services/full-body-massage.jpg",
+    video: "/media/services/full-body-massage.mp4",
     featured: true,
   },
   {
@@ -70,7 +73,8 @@ export const services = [
     ],
     duration: 60,
     price: 28000,
-    image: null,
+    image: "/images/services/deep-tissue-massage.jpg",
+    video: "/media/services/deep-tissue-massage.mp4",
     featured: false,
   },
   {
@@ -92,6 +96,7 @@ export const services = [
     duration: 75,
     price: 32000,
     image: "/media/hot-stone.jpg",
+    video: "/media/hot-stone.mp4",
     featured: true,
   },
   {
@@ -113,6 +118,8 @@ export const services = [
     duration: 60,
     price: 20000,
     image: "/images/gallery/steam-prep.jpg",
+    video: "/media/facial-care.mp4",
+    poster: "/media/facial-care.jpg",
     featured: true,
   },
   {
@@ -133,7 +140,8 @@ export const services = [
     ],
     duration: 45,
     price: 18000,
-    image: null,
+    image: "/images/services/body-scrub.jpg",
+    video: "/media/services/body-scrub.mp4",
     featured: false,
   },
   {
@@ -154,7 +162,8 @@ export const services = [
     ],
     duration: 45,
     price: 10000,
-    image: null,
+    image: "/images/services/pedicure.jpg",
+    video: "/media/services/pedicure.mp4",
     featured: false,
   },
   {
@@ -175,7 +184,8 @@ export const services = [
     ],
     duration: 30,
     price: 8000,
-    image: null,
+    image: "/images/services/manicure.jpg",
+    video: "/media/services/manicure.mp4",
     featured: false,
   },
 ];

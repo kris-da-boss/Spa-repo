@@ -6,7 +6,9 @@ import { LuVideo } from "react-icons/lu";
 //  - pauses when it scrolls away, to save battery and data
 //  - has no controls and no play button
 // If the visitor has "reduce motion" turned on, it stays as a still poster.
-function AutoVideo({ src, poster, label, className = "" }) {
+//
+// `bare` removes the rounded border so it can sit inside another card.
+function AutoVideo({ src, poster, label, bare = false, className = "" }) {
   const boxRef = useRef(null);
   const videoRef = useRef(null);
   const [failed, setFailed] = useState(false);
@@ -39,11 +41,12 @@ function AutoVideo({ src, poster, label, className = "" }) {
     return () => observer.disconnect();
   }, [src]);
 
+  const frame = bare
+    ? "relative h-full w-full overflow-hidden bg-beige"
+    : "relative aspect-[4/3] overflow-hidden rounded-3xl border border-gold/40 bg-beige";
+
   return (
-    <div
-      ref={boxRef}
-      className={`relative aspect-[4/3] overflow-hidden rounded-3xl border border-gold/40 bg-beige ${className}`}
-    >
+    <div ref={boxRef} className={`${frame} ${className}`}>
       {src && !failed ? (
         <video
           ref={videoRef}
