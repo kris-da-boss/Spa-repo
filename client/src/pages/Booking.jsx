@@ -8,9 +8,11 @@ import BookingStepper, { bookingSteps } from "../components/booking/BookingStepp
 import StepService from "../components/booking/StepService.jsx";
 import StepDate from "../components/booking/StepDate.jsx";
 import StepTime from "../components/booking/StepTime.jsx";
+import StepDetails from "../components/booking/StepDetails.jsx";
 import BookingSummary from "../components/booking/BookingSummary.jsx";
 import { findService } from "../data/services.js";
 import { formatLongDate, formatTimeRange } from "../utils/dates.js";
+import { validateCustomer } from "../utils/validation.js";
 
 function Booking() {
   // If the visitor came from a service page, the address looks like
@@ -27,9 +29,15 @@ function Booking() {
     serviceSlug: startingService,
     date: null, // a date key like "2026-12-18"
     time: null,
+    customer: { name: "", email: "", phone: "", notes: "" },
   });
 
+  // Becomes true if the visitor presses Continue while the form has problems
+  const [showAllErrors, setShowAllErrors] = useState(false);
+
   const update = (changes) => setBooking((b) => ({ ...b, ...changes }));
+  const updateCustomer = (changes) =>
+    setBooking((b) => ({ ...b, customer: { ...b.customer, ...changes } }));
 
   const service = findService(booking.serviceSlug);
 
@@ -41,7 +49,20 @@ function Booking() {
       ? Boolean(booking.date)
       : step === 3
       ? Boolean(booking.time)
+      : step === 4
+      ? true // the form explains its own problems when Continue is pressed
       : false;
+
+  const handleContinue = () => {
+    if (step === 4) {
+      const problems = validateCustomer(booking.customer);
+      if (Object.keys(problems).length > 0) {
+        setShowAllErrors(true);
+        return;
+      }
+    }
+    setStep(step + 1);
+  };
 
   return (
     <main className="py-16">
@@ -84,7 +105,15 @@ function Booking() {
               />
             )}
 
-            {step > 3 && (
+            {step === 4 && (
+              <StepDetails
+                customer={booking.customer}
+                onChange={updateCustomer}
+                showAllErrors={showAllErrors}
+              />
+            )}
+
+            {step > 4 && (
               <div className="py-10 text-center">
                 <h2 className="font-display text-3xl font-semibold">
                   Step {step}: {bookingSteps[step - 1]}
@@ -111,9 +140,9 @@ function Booking() {
               <Button
                 className="ml-auto gap-2 !px-5 sm:!px-8"
                 disabled={!canContinue}
-                onClick={() => setStep(step + 1)}
+                onClick={handleContinue}
               >
-                Continue
+                {step === 4 ? "Review booking" : "Continue"}
                 <LuArrowRight size={18} />
               </Button>
             </div>
