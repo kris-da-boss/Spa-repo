@@ -21,12 +21,12 @@ function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-gold/30 bg-warm-white/90 backdrop-blur">
-      <Container className="flex items-center justify-between py-4">
+      <Container className="flex items-center justify-between gap-3 py-4">
         <Link
           to="/"
-          className="flex items-center gap-2 font-display text-xl font-semibold md:text-2xl"
+          className="flex min-w-0 items-center gap-2 font-display text-lg font-semibold leading-tight sm:text-xl md:text-2xl"
         >
-          <LuLeaf className="text-sage-dark" size={24} />
+          <LuLeaf className="shrink-0 text-sage-dark" size={24} />
           {business.name}
         </Link>
 
@@ -43,7 +43,7 @@ function Navbar() {
         </nav>
 
         <button
-          className="rounded-md p-2 md:hidden"
+          className="shrink-0 rounded-md p-2 md:hidden"
           aria-label="Toggle menu"
           aria-expanded={open}
           onClick={() => setOpen(!open)}

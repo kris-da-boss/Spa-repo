@@ -31,7 +31,7 @@ function Hero() {
           </p>
 
           <h1
-            className="motion-safe:animate-fade-up mt-4 font-display text-5xl font-semibold leading-tight md:text-6xl xl:text-7xl"
+            className="motion-safe:animate-fade-up mt-4 font-display text-4xl font-semibold leading-tight sm:text-5xl md:text-6xl xl:text-7xl"
             style={{ animationDelay: "0.15s" }}
           >
             Your sanctuary of calm in the heart of Abuja

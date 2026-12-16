@@ -6,8 +6,10 @@ import SectionHeading from "../components/SectionHeading.jsx";
 import Button from "../components/Button.jsx";
 import BookingStepper, { bookingSteps } from "../components/booking/BookingStepper.jsx";
 import StepService from "../components/booking/StepService.jsx";
+import StepDate from "../components/booking/StepDate.jsx";
 import BookingSummary from "../components/booking/BookingSummary.jsx";
 import { findService } from "../data/services.js";
+import { formatLongDate } from "../utils/dates.js";
 
 function Booking() {
   // If the visitor came from a service page, the address looks like
@@ -22,7 +24,7 @@ function Booking() {
   // Everything the visitor has chosen so far
   const [booking, setBooking] = useState({
     serviceSlug: startingService,
-    date: null,
+    date: null, // a date key like "2026-12-18"
     time: null,
   });
 
@@ -31,7 +33,12 @@ function Booking() {
   const service = findService(booking.serviceSlug);
 
   // Can the visitor move on from the current step?
-  const canContinue = step === 1 ? Boolean(booking.serviceSlug) : false;
+  const canContinue =
+    step === 1
+      ? Boolean(booking.serviceSlug)
+      : step === 2
+      ? Boolean(booking.date)
+      : false;
 
   return (
     <main className="py-16">
@@ -46,9 +53,9 @@ function Booking() {
           <BookingStepper current={step} />
         </div>
 
-        <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1fr_340px]">
+        <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
           {/* Left: the current step */}
-          <div className="rounded-2xl border border-gold/30 bg-warm-white p-6 md:p-8">
+          <div className="min-w-0 rounded-2xl border border-gold/30 bg-warm-white p-5 md:p-8">
             {step === 1 && (
               <StepService
                 selected={booking.serviceSlug}
@@ -56,7 +63,15 @@ function Booking() {
               />
             )}
 
-            {step > 1 && (
+            {step === 2 && (
+              <StepDate
+                selected={booking.date}
+                // A new date means any earlier time no longer applies
+                onSelect={(date) => update({ date, time: null })}
+              />
+            )}
+
+            {step > 2 && (
               <div className="py-10 text-center">
                 <h2 className="font-display text-3xl font-semibold">
                   Step {step}: {bookingSteps[step - 1]}
@@ -92,10 +107,10 @@ function Booking() {
           </div>
 
           {/* Right: live summary */}
-          <div className="lg:sticky lg:top-24">
+          <div className="min-w-0 lg:sticky lg:top-24">
             <BookingSummary
               service={service}
-              date={booking.date}
+              date={booking.date ? formatLongDate(booking.date) : null}
               time={booking.time}
             />
           </div>
