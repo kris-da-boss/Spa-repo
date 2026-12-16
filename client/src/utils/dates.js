@@ -42,3 +42,36 @@ export function formatLongDate(key) {
 export function formatMonthYear(date) {
   return date.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 }
+
+// ---- Times of day --------------------------------------------------------
+// We store a time as text like "13:30" and do maths with "minutes since midnight"
+// (13:30 is 13 x 60 + 30 = 810).
+
+// 810 -> "13:30"
+export function minutesToTimeKey(totalMinutes) {
+  const h = String(Math.floor(totalMinutes / 60)).padStart(2, "0");
+  const m = String(totalMinutes % 60).padStart(2, "0");
+  return `${h}:${m}`;
+}
+
+// "13:30" -> 810
+export function timeKeyToMinutes(key) {
+  const [h, m] = key.split(":").map(Number);
+  return h * 60 + m;
+}
+
+// "13:30" -> "1:30 PM"
+export function formatTimeKey(key) {
+  const minutes = timeKeyToMinutes(key);
+  const h24 = Math.floor(minutes / 60);
+  const m = String(minutes % 60).padStart(2, "0");
+  const suffix = h24 >= 12 ? "PM" : "AM";
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${h12}:${m} ${suffix}`;
+}
+
+// ("09:00", 60) -> "9:00 AM to 10:00 AM"
+export function formatTimeRange(startKey, durationMinutes) {
+  const endKey = minutesToTimeKey(timeKeyToMinutes(startKey) + durationMinutes);
+  return `${formatTimeKey(startKey)} to ${formatTimeKey(endKey)}`;
+}

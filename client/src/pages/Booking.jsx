@@ -7,9 +7,10 @@ import Button from "../components/Button.jsx";
 import BookingStepper, { bookingSteps } from "../components/booking/BookingStepper.jsx";
 import StepService from "../components/booking/StepService.jsx";
 import StepDate from "../components/booking/StepDate.jsx";
+import StepTime from "../components/booking/StepTime.jsx";
 import BookingSummary from "../components/booking/BookingSummary.jsx";
 import { findService } from "../data/services.js";
-import { formatLongDate } from "../utils/dates.js";
+import { formatLongDate, formatTimeRange } from "../utils/dates.js";
 
 function Booking() {
   // If the visitor came from a service page, the address looks like
@@ -38,6 +39,8 @@ function Booking() {
       ? Boolean(booking.serviceSlug)
       : step === 2
       ? Boolean(booking.date)
+      : step === 3
+      ? Boolean(booking.time)
       : false;
 
   return (
@@ -55,11 +58,12 @@ function Booking() {
 
         <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
           {/* Left: the current step */}
-          <div className="min-w-0 rounded-2xl border border-gold/30 bg-warm-white p-5 md:p-8">
+          <div className="min-w-0 rounded-2xl border border-gold/30 bg-warm-white p-4 sm:p-5 md:p-8">
             {step === 1 && (
               <StepService
                 selected={booking.serviceSlug}
-                onSelect={(slug) => update({ serviceSlug: slug })}
+                // A different treatment can have a different length, so clear any chosen time
+                onSelect={(slug) => update({ serviceSlug: slug, time: null })}
               />
             )}
 
@@ -71,7 +75,16 @@ function Booking() {
               />
             )}
 
-            {step > 2 && (
+            {step === 3 && (
+              <StepTime
+                service={service}
+                date={booking.date}
+                selected={booking.time}
+                onSelect={(time) => update({ time })}
+              />
+            )}
+
+            {step > 3 && (
               <div className="py-10 text-center">
                 <h2 className="font-display text-3xl font-semibold">
                   Step {step}: {bookingSteps[step - 1]}
@@ -81,11 +94,11 @@ function Booking() {
             )}
 
             {/* Back and Next */}
-            <div className="mt-8 flex items-center justify-between gap-4">
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
               {step > 1 ? (
                 <Button
                   variant="outline"
-                  className="gap-2"
+                  className="gap-2 !px-5 sm:!px-8"
                   onClick={() => setStep(step - 1)}
                 >
                   <LuArrowLeft size={18} />
@@ -96,7 +109,7 @@ function Booking() {
               )}
 
               <Button
-                className="gap-2"
+                className="ml-auto gap-2 !px-5 sm:!px-8"
                 disabled={!canContinue}
                 onClick={() => setStep(step + 1)}
               >
@@ -111,7 +124,7 @@ function Booking() {
             <BookingSummary
               service={service}
               date={booking.date ? formatLongDate(booking.date) : null}
-              time={booking.time}
+              time={booking.time && service ? formatTimeRange(booking.time, service.duration) : null}
             />
           </div>
         </div>
