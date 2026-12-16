@@ -73,12 +73,21 @@ function ServiceCard({ service }) {
           {formatDuration(service.duration)}
         </p>
 
-        <Button
-          to={`/booking?service=${service.slug}`}
-          className="mt-4 w-full"
-        >
-          Book Appointment
-        </Button>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <Button
+            to={`/services/${service.slug}`}
+            variant="outline"
+            className="!px-3"
+          >
+            Details
+          </Button>
+          <Button
+            to={`/booking?service=${service.slug}`}
+            className="!px-3"
+          >
+            Book
+          </Button>
+        </div>
       </div>
     </article>
   );
