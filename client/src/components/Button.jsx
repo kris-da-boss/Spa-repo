@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 //  - an external link when you pass `href` (WhatsApp, social media)
 //  - a normal <button> otherwise           (forms and clicks)
 const base =
-  "inline-flex items-center justify-center rounded-full px-8 py-3 font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2";
+  "inline-flex items-center justify-center rounded-full px-8 py-3 font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 const variants = {
   primary: "bg-sage-dark text-warm-white hover:bg-brown",
