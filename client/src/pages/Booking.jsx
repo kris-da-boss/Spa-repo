@@ -1,22 +1,25 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { LuArrowLeft, LuArrowRight } from "react-icons/lu";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { LuArrowLeft, LuArrowRight, LuLoader, LuCheck } from "react-icons/lu";
 import Container from "../components/Container.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
 import Button from "../components/Button.jsx";
-import BookingStepper, { bookingSteps } from "../components/booking/BookingStepper.jsx";
+import BookingStepper from "../components/booking/BookingStepper.jsx";
 import StepService from "../components/booking/StepService.jsx";
 import StepDate from "../components/booking/StepDate.jsx";
 import StepTime from "../components/booking/StepTime.jsx";
 import StepDetails from "../components/booking/StepDetails.jsx";
+import StepReview from "../components/booking/StepReview.jsx";
 import BookingSummary from "../components/booking/BookingSummary.jsx";
 import { findService } from "../data/services.js";
 import { formatLongDate, formatTimeRange } from "../utils/dates.js";
 import { validateCustomer } from "../utils/validation.js";
+import { createBooking } from "../services/bookingApi.js";
 
 function Booking() {
   // If the visitor came from a service page, the address looks like
   // /booking?service=pedicure, so we can pre-select that treatment.
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const fromAddress = searchParams.get("service");
   const startingService = findService(fromAddress) ? fromAddress : null;
@@ -35,6 +38,10 @@ function Booking() {
   // Becomes true if the visitor presses Continue while the form has problems
   const [showAllErrors, setShowAllErrors] = useState(false);
 
+  // Sending the booking
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
+
   const update = (changes) => setBooking((b) => ({ ...b, ...changes }));
   const updateCustomer = (changes) =>
     setBooking((b) => ({ ...b, customer: { ...b.customer, ...changes } }));
@@ -51,7 +58,32 @@ function Booking() {
       ? Boolean(booking.time)
       : step === 4
       ? true // the form explains its own problems when Continue is pressed
+      : step === 5
+      ? !submitting
       : false;
+
+  // Send the booking, then show the confirmation page
+  const handleSubmit = async () => {
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const result = await createBooking({
+        serviceSlug: booking.serviceSlug,
+        date: booking.date,
+        time: booking.time,
+        customer: booking.customer,
+      });
+      navigate("/booking/confirmation", {
+        state: { booking: result },
+        replace: true, // so the Back button doesn't return to a finished booking
+      });
+    } catch {
+      setSubmitError(
+        "Sorry, something went wrong and your booking was not sent. Please try again."
+      );
+      setSubmitting(false);
+    }
+  };
 
   const handleContinue = () => {
     if (step === 4) {
@@ -113,13 +145,13 @@ function Booking() {
               />
             )}
 
-            {step > 4 && (
-              <div className="py-10 text-center">
-                <h2 className="font-display text-3xl font-semibold">
-                  Step {step}: {bookingSteps[step - 1]}
-                </h2>
-                <p className="mt-3">This step is built in the next task.</p>
-              </div>
+            {step === 5 && (
+              <StepReview
+                service={service}
+                booking={booking}
+                onEdit={(n) => setStep(n)}
+                error={submitError}
+              />
             )}
 
             {/* Back and Next */}
@@ -128,6 +160,7 @@ function Booking() {
                 <Button
                   variant="outline"
                   className="gap-2 !px-5 sm:!px-8"
+                  disabled={submitting}
                   onClick={() => setStep(step - 1)}
                 >
                   <LuArrowLeft size={18} />
@@ -140,10 +173,26 @@ function Booking() {
               <Button
                 className="ml-auto gap-2 !px-5 sm:!px-8"
                 disabled={!canContinue}
-                onClick={handleContinue}
+                onClick={step === 5 ? handleSubmit : handleContinue}
               >
-                {step === 4 ? "Review booking" : "Continue"}
-                <LuArrowRight size={18} />
+                {step === 5 ? (
+                  submitting ? (
+                    <>
+                      <LuLoader className="animate-spin" size={18} />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <LuCheck size={18} />
+                      Confirm booking
+                    </>
+                  )
+                ) : (
+                  <>
+                    {step === 4 ? "Review booking" : "Continue"}
+                    <LuArrowRight size={18} />
+                  </>
+                )}
               </Button>
             </div>
           </div>

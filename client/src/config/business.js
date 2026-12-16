@@ -10,6 +10,10 @@ export const business = {
   address: "Wuse Sky Memorial, Abuja",
   hours: "Monday to Saturday, 9:00 AM to 7:00 PM",
 
+  // Shown on the booking review and confirmation pages
+  cancellationNote:
+    "Need to cancel or reschedule? Please let us know at least 24 hours before your appointment.",
+
   // Day-by-day opening hours. `day` matches JavaScript's day numbers:
   // 0 = Sunday, 1 = Monday ... 6 = Saturday.
   openingHours: [
