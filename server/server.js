@@ -1,6 +1,9 @@
 import "dotenv/config"; // loads values from a local .env file (if there is one)
 import express from "express";
 import cors from "cors";
+import mongoose from "mongoose";
+import { connectDB } from "./config/db.js";
+import { seedServicesIfEmpty } from "./utils/seedServices.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -31,9 +34,14 @@ app.get("/", (req, res) => {
   res.json({ name: "Serenity Spa API", status: "ok" });
 });
 
-// A simple "are you alive?" check. Render and we will use this.
+// "Are you alive, and can you reach the database?"
 app.get("/api/health", (req, res) => {
-  res.json({ status: "ok", time: new Date().toISOString() });
+  const connected = mongoose.connection.readyState === 1; // 1 means connected
+  res.status(connected ? 200 : 503).json({
+    status: connected ? "ok" : "degraded",
+    database: connected ? "connected" : "not connected",
+    time: new Date().toISOString(),
+  });
 });
 
 // ---- Anything else: not found ----------------------------------------------------
@@ -50,6 +58,16 @@ app.use((err, req, res, next) => {
   res.status(500).json({ message: "Something went wrong" });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server listening on port ${PORT}`);
-});
+// ---- Start: connect to the database first, then accept visitors ------------------
+async function start() {
+  try {
+    await connectDB();
+    await seedServicesIfEmpty();
+    app.listen(PORT, () => console.log(`Server listening on port ${PORT}`));
+  } catch (error) {
+    console.error("Could not start the server:", error.message);
+    process.exit(1); // stop, so Render shows the failure in its logs
+  }
+}
+
+start();
