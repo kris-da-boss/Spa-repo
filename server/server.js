@@ -4,8 +4,10 @@ import cors from "cors";
 import mongoose from "mongoose";
 import { connectDB } from "./config/db.js";
 import { seedServicesIfEmpty } from "./utils/seedServices.js";
+import servicesRouter from "./routes/services.js";
 
 const app = express();
+app.disable("x-powered-by"); // do not advertise that this is Express
 const PORT = process.env.PORT || 5000;
 
 // ---- CORS: which websites may call this API from a browser --------------------
@@ -43,6 +45,9 @@ app.get("/api/health", (req, res) => {
     time: new Date().toISOString(),
   });
 });
+
+// The services API: /api/services and /api/services/:slug
+app.use("/api/services", servicesRouter);
 
 // ---- Anything else: not found ----------------------------------------------------
 app.use((req, res) => {
