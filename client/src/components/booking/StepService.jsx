@@ -1,9 +1,11 @@
 import { LuCheck } from "react-icons/lu";
-import { services } from "../../data/services.js";
+import { useServices } from "../../context/ServicesContext.jsx";
 import { formatPrice, formatDuration } from "../../utils/format.js";
 
 // Step 1: choose a treatment. `selected` is the chosen slug (or null).
 function StepService({ selected, onSelect }) {
+  const { services } = useServices();
+
   return (
     <div>
       <h2 className="font-display text-3xl font-semibold">

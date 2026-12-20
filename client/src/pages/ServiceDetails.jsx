@@ -14,13 +14,27 @@ import Button from "../components/Button.jsx";
 import Reveal from "../components/Reveal.jsx";
 import AutoVideo from "../components/AutoVideo.jsx";
 import ServiceCard from "../components/ServiceCard.jsx";
-import { services, findService } from "../data/services.js";
+import ServicesState from "../components/ServicesState.jsx";
+import { useServices } from "../context/ServicesContext.jsx";
 import { formatPrice, formatDuration } from "../utils/format.js";
 import { business } from "../config/business.js";
 
 function ServiceDetails() {
   // The :slug part of the address, e.g. "pedicure" from /services/pedicure
   const { slug } = useParams();
+  const { status, services, findService } = useServices();
+
+  // Still loading (or it failed): show that, not "not found"
+  if (status !== "ready") {
+    return (
+      <main className="py-12">
+        <Container>
+          <ServicesState variant="page" />
+        </Container>
+      </main>
+    );
+  }
+
   const service = findService(slug);
 
   // Unknown address, like /services/banana

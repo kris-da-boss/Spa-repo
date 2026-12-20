@@ -11,7 +11,8 @@ import StepTime from "../components/booking/StepTime.jsx";
 import StepDetails from "../components/booking/StepDetails.jsx";
 import StepReview from "../components/booking/StepReview.jsx";
 import BookingSummary from "../components/booking/BookingSummary.jsx";
-import { findService } from "../data/services.js";
+import ServicesState from "../components/ServicesState.jsx";
+import { useServices } from "../context/ServicesContext.jsx";
 import { formatLongDate, formatTimeRange } from "../utils/dates.js";
 import { validateCustomer } from "../utils/validation.js";
 import { createBooking } from "../services/bookingApi.js";
@@ -21,15 +22,15 @@ function Booking() {
   // /booking?service=pedicure, so we can pre-select that treatment.
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { status, findService } = useServices();
   const fromAddress = searchParams.get("service");
-  const startingService = findService(fromAddress) ? fromAddress : null;
 
   // Which step we are on (1 to 5)
   const [step, setStep] = useState(1);
 
   // Everything the visitor has chosen so far
   const [booking, setBooking] = useState({
-    serviceSlug: startingService,
+    serviceSlug: fromAddress, // checked against the real list once it has loaded
     date: null, // a date key like "2026-12-18"
     time: null,
     customer: { name: "", email: "", phone: "", notes: "" },
@@ -48,10 +49,28 @@ function Booking() {
 
   const service = findService(booking.serviceSlug);
 
+  // Wait for the treatments to arrive from the server
+  if (status !== "ready") {
+    return (
+      <main className="py-16">
+        <Container>
+          <SectionHeading
+            eyebrow="Book online"
+            title="Book an Appointment"
+            subtitle="A few quick steps and your time is reserved."
+          />
+          <div className="mt-10">
+            <ServicesState variant="list" />
+          </div>
+        </Container>
+      </main>
+    );
+  }
+
   // Can the visitor move on from the current step?
   const canContinue =
     step === 1
-      ? Boolean(booking.serviceSlug)
+      ? Boolean(service) // a real treatment is chosen
       : step === 2
       ? Boolean(booking.date)
       : step === 3
