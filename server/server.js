@@ -4,6 +4,8 @@ import cors from "cors";
 import mongoose from "mongoose";
 import { connectDB } from "./config/db.js";
 import { seedServicesIfEmpty } from "./utils/seedServices.js";
+import { seedSettingsIfMissing } from "./utils/seedSettings.js";
+import Appointment from "./models/Appointment.js";
 import servicesRouter from "./routes/services.js";
 
 const app = express();
@@ -68,6 +70,14 @@ async function start() {
   try {
     await connectDB();
     await seedServicesIfEmpty();
+    await seedSettingsIfMissing();
+
+    // Build the database indexes BEFORE accepting bookings. The unique index on
+    // appointment cells is what makes double-booking impossible, so if it
+    // cannot be built we refuse to start rather than run unprotected.
+    await Appointment.init();
+    console.log("Appointment indexes ready");
+
     app.listen(PORT, () => console.log(`Server listening on port ${PORT}`));
   } catch (error) {
     console.error("Could not start the server:", error.message);
