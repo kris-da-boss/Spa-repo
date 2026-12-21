@@ -9,6 +9,7 @@ import Appointment from "./models/Appointment.js";
 import servicesRouter from "./routes/services.js";
 import availabilityRouter from "./routes/availability.js";
 import settingsRouter from "./routes/settings.js";
+import appointmentsRouter from "./routes/appointments.js";
 
 const app = express();
 app.disable("x-powered-by"); // do not advertise that this is Express
@@ -57,6 +58,9 @@ app.use("/api/services", servicesRouter);
 app.use("/api/availability", availabilityRouter);
 app.use("/api/settings", settingsRouter);
 
+// Creating bookings
+app.use("/api/appointments", appointmentsRouter);
+
 // ---- Anything else: not found ----------------------------------------------------
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
@@ -65,6 +69,13 @@ app.use((req, res) => {
 // ---- Errors: log the details privately, tell the visitor as little as possible ----
 app.use((err, req, res, next) => {
   console.error(err.message);
+  // Broken or oversized JSON sent by a client
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ message: "The request could not be read." });
+  }
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({ message: "The request is too large." });
+  }
   if (err.message === "Not allowed by CORS") {
     return res.status(403).json({ message: "Origin not allowed" });
   }
