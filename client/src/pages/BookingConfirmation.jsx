@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   LuCheck,
   LuCopy,
@@ -155,7 +155,18 @@ function BookingConfirmation() {
           </ul>
         </section>
 
-        <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <p className="mt-8 text-center">
+          Need to cancel?{" "}
+          <Link
+            to="/manage-booking"
+            state={{ reference: booking.reference, email: booking.customer.email }}
+            className="font-semibold text-sage-dark underline"
+          >
+            Manage your booking
+          </Link>
+        </p>
+
+        <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button to="/">Back to home</Button>
           <Button
             href={`${business.whatsappLink}?text=${whatsappMessage}`}

@@ -20,3 +20,14 @@ export function getBookingSettings(options) {
 export function createBooking(payload) {
   return apiPost("/api/appointments", payload);
 }
+
+// Find a booking. The customer must give the reference AND the email they used.
+// -> the booking, plus { canCancel, cancellationNoticeHours, cancelBlockedReason }
+export function lookupBooking({ reference, email }) {
+  return apiPost("/api/appointments/lookup", { reference, email });
+}
+
+// Cancel a booking (the server re-checks the details and the 24-hour rule).
+export function cancelBooking({ reference, email }) {
+  return apiPost("/api/appointments/cancel", { reference, email });
+}

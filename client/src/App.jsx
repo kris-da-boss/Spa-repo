@@ -7,6 +7,7 @@ import Services from "./pages/Services.jsx";
 import ServiceDetails from "./pages/ServiceDetails.jsx";
 import Booking from "./pages/Booking.jsx";
 import BookingConfirmation from "./pages/BookingConfirmation.jsx";
+import ManageBooking from "./pages/ManageBooking.jsx";
 import Contact from "./pages/Contact.jsx";
 import NotFound from "./pages/NotFound.jsx";
 
@@ -24,6 +25,7 @@ function App() {
           <Route path="/services/:slug" element={<ServiceDetails />} />
           <Route path="/booking" element={<Booking />} />
           <Route path="/booking/confirmation" element={<BookingConfirmation />} />
+          <Route path="/manage-booking" element={<ManageBooking />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -7,6 +7,7 @@ import { business } from "../config/business.js";
 const quickLinks = [
   { to: "/services", label: "Services" },
   { to: "/booking", label: "Book an Appointment" },
+  { to: "/manage-booking", label: "Manage my booking" },
   { to: "/contact", label: "Contact" },
 ];
 
