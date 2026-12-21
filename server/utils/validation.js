@@ -78,3 +78,25 @@ export function validateBookingRequest(body) {
     data: { serviceSlug, date, time, customer: { name, email, phone, notes } },
   };
 }
+
+// Checks the "find my booking" request: a reference and an email address.
+export function validateLookupRequest(body) {
+  const errors = {};
+
+  if (body === null || typeof body !== "object" || Array.isArray(body)) {
+    return { errors: { body: "Please send your reference and email." }, data: null };
+  }
+
+  const reference = isText(body.reference) ? body.reference.trim().toUpperCase() : "";
+  if (!/^SPA-[A-HJ-KM-NP-Z2-9]{6}$/.test(reference)) {
+    errors.reference = "Please enter your booking reference, like SPA-K7M2QX.";
+  }
+
+  const email = isText(body.email) ? body.email.trim().toLowerCase() : "";
+  if (email.length > 120 || !emailText.test(email)) {
+    errors.email = "Please enter the email address you booked with.";
+  }
+
+  if (Object.keys(errors).length > 0) return { errors, data: null };
+  return { errors: {}, data: { reference, email } };
+}

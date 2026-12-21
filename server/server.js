@@ -13,6 +13,8 @@ import appointmentsRouter from "./routes/appointments.js";
 
 const app = express();
 app.disable("x-powered-by"); // do not advertise that this is Express
+// Render sits in front of our server, so trust its header to learn the visitor's real IP
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 5000;
 
 // ---- CORS: which websites may call this API from a browser --------------------

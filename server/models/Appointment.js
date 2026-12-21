@@ -47,6 +47,7 @@ const appointmentSchema = new mongoose.Schema(
     holdsSlot: { type: Boolean, default: true },
 
     cancelledAt: { type: Date, default: null },
+    cancelledBy: { type: String, enum: ["customer", "admin"] }, // who cancelled it
   },
   { timestamps: true }
 );

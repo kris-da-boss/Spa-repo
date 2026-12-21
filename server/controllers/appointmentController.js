@@ -1,6 +1,7 @@
 import Appointment from "../models/Appointment.js";
 import Service from "../models/Service.js";
-import { validateBookingRequest } from "../utils/validation.js";
+import { validateBookingRequest, validateLookupRequest } from "../utils/validation.js";
+import { getCancellationStatus } from "../utils/cancellation.js";
 import { nowInZone, timeToMinutes, minutesToTime } from "../utils/time.js";
 import { cellsFor, computeSlots } from "../utils/slots.js";
 import { getSettings } from "../utils/settings.js";
@@ -131,4 +132,103 @@ export async function createAppointment(req, res) {
     if (isSlotTakenError(err)) return slotGone(res);
     throw err; // anything else becomes a clean 500 via the error handler
   }
+}
+
+// ---------------------------------------------------------------------------
+// Finding and cancelling an existing booking.
+// The customer proves it is theirs by giving BOTH the reference and the email
+// address they booked with. If either is wrong we say the same thing, so
+// nobody can use this to find out which references exist.
+
+const notFound = (res) =>
+  res.status(404).json({
+    message:
+      "We couldn't find a booking with those details. Please check your reference and email address.",
+  });
+
+// Check the request and fetch the matching appointment (or answer and return null)
+async function findOwnBooking(req, res) {
+  const { errors, data } = validateLookupRequest(req.body);
+  if (Object.keys(errors).length > 0) {
+    res.status(400).json({ message: "Please check your details.", errors });
+    return null;
+  }
+
+  const appointment = await Appointment.findOne({
+    reference: data.reference,
+    "customer.email": data.email,
+  }).lean();
+
+  if (!appointment) {
+    notFound(res);
+    return null;
+  }
+  return appointment;
+}
+
+// POST /api/appointments/lookup  { reference, email }
+export async function lookupAppointment(req, res) {
+  const appointment = await findOwnBooking(req, res);
+  if (!appointment) return;
+
+  const settings = await getSettings();
+  const cancellation = getCancellationStatus(appointment, settings);
+
+  res.set("Cache-Control", "no-store");
+  res.json({
+    ...toPublicBooking(appointment),
+    canCancel: cancellation.canCancel,
+    cancellationNoticeHours: cancellation.noticeHours,
+    cancelBlockedReason: cancellation.canCancel ? null : cancellation.reason,
+  });
+}
+
+// POST /api/appointments/cancel  { reference, email }
+export async function cancelAppointment(req, res) {
+  const appointment = await findOwnBooking(req, res);
+  if (!appointment) return;
+
+  const settings = await getSettings();
+  const cancellation = getCancellationStatus(appointment, settings);
+
+  if (!cancellation.canCancel) {
+    const messages = {
+      "too-late": `Online cancellation closes ${cancellation.noticeHours} hours before your appointment. Please contact us directly.`,
+      started: "This appointment has already started.",
+      "not-active": "This booking is no longer active.",
+    };
+    return res.status(403).json({
+      code: cancellation.reason === "too-late" ? "TOO_LATE" : "NOT_CANCELLABLE",
+      message: messages[cancellation.reason],
+    });
+  }
+
+  // One atomic step: only cancel if it is STILL active. This frees its time
+  // (holdsSlot false removes it from the unique index) and cannot happen twice.
+  const updated = await Appointment.findOneAndUpdate(
+    { _id: appointment._id, status: { $in: ["pending", "confirmed"] }, holdsSlot: true },
+    {
+      $set: {
+        status: "cancelled",
+        holdsSlot: false,
+        cancelledAt: new Date(),
+        cancelledBy: "customer",
+      },
+    },
+    { new: true }
+  ).lean();
+
+  if (!updated) {
+    return res.status(409).json({
+      code: "NOT_CANCELLABLE",
+      message: "This booking has already been cancelled.",
+    });
+  }
+
+  res.json({
+    ...toPublicBooking(updated),
+    canCancel: false,
+    cancellationNoticeHours: cancellation.noticeHours,
+    cancelBlockedReason: "not-active",
+  });
 }

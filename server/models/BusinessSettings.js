@@ -30,6 +30,8 @@ const settingsSchema = new mongoose.Schema(
     slotIntervalMinutes: { type: Number, default: 30, min: 5, max: 120 },
     bufferMinutes: { type: Number, default: 15, min: 0, max: 120 },
     minNoticeMinutes: { type: Number, default: 60, min: 0 },
+    // Customers may cancel online up to this many hours before their appointment
+    cancellationNoticeHours: { type: Number, default: 24, min: 0 },
     bookingWindowDays: { type: Number, default: 60, min: 1, max: 365 },
 
     // Whole days the spa is closed (holidays and so on)
