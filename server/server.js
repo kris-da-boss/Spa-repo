@@ -7,6 +7,8 @@ import { seedServicesIfEmpty } from "./utils/seedServices.js";
 import { seedSettingsIfMissing } from "./utils/seedSettings.js";
 import Appointment from "./models/Appointment.js";
 import servicesRouter from "./routes/services.js";
+import availabilityRouter from "./routes/availability.js";
+import settingsRouter from "./routes/settings.js";
 
 const app = express();
 app.disable("x-powered-by"); // do not advertise that this is Express
@@ -50,6 +52,10 @@ app.get("/api/health", (req, res) => {
 
 // The services API: /api/services and /api/services/:slug
 app.use("/api/services", servicesRouter);
+
+// Which times are free, and the rules the calendar needs
+app.use("/api/availability", availabilityRouter);
+app.use("/api/settings", settingsRouter);
 
 // ---- Anything else: not found ----------------------------------------------------
 app.use((req, res) => {
