@@ -2,18 +2,20 @@ import { useState } from "react";
 import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import {
   toDateKey,
-  startOfToday,
+  fromDateKey,
   formatMonthYear,
   formatLongDate,
 } from "../../utils/dates.js";
-import { getDateStatus, lastBookableDate } from "../../data/availability.js";
+import { getDateStatus, lastBookableDate } from "../../utils/availabilityRules.js";
 
 // Weeks start on Monday
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 // A month calendar. `selected` is a date key like "2026-12-18" (or null).
-function DatePicker({ selected, onSelect }) {
-  const today = startOfToday();
+// `settings` are the booking rules from the server.
+function DatePicker({ selected, onSelect, settings }) {
+  // "Today" comes from the spa's clock (via the server), not the phone's
+  const today = fromDateKey(settings.today);
 
   // The first day of the month being shown
   const [viewMonth, setViewMonth] = useState(
@@ -35,7 +37,7 @@ function DatePicker({ selected, onSelect }) {
   // Stop the visitor browsing into the past or beyond the booking window
   const thisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
   const canGoBack = viewMonth > thisMonth;
-  const lastDay = lastBookableDate();
+  const lastDay = lastBookableDate(settings);
   const canGoForward =
     new Date(year, month + 1, 1) <= lastDay;
 
@@ -84,7 +86,7 @@ function DatePicker({ selected, onSelect }) {
           if (!date) return <span key={`blank-${index}`} />;
 
           const key = toDateKey(date);
-          const { available } = getDateStatus(date);
+          const { available } = getDateStatus(date, settings);
           const isSelected = key === selected;
           const isToday = key === toDateKey(today);
 

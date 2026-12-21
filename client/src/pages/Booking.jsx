@@ -13,6 +13,7 @@ import StepReview from "../components/booking/StepReview.jsx";
 import BookingSummary from "../components/booking/BookingSummary.jsx";
 import ServicesState from "../components/ServicesState.jsx";
 import { useServices } from "../context/ServicesContext.jsx";
+import { useBookingSettings } from "../hooks/useBookingSettings.js";
 import { formatLongDate, formatTimeRange } from "../utils/dates.js";
 import { validateCustomer } from "../utils/validation.js";
 import { createBooking } from "../services/bookingApi.js";
@@ -23,6 +24,7 @@ function Booking() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { status, findService } = useServices();
+  const settingsState = useBookingSettings(); // calendar rules from the server
   const fromAddress = searchParams.get("service");
 
   // Which step we are on (1 to 5)
@@ -42,6 +44,9 @@ function Booking() {
   // Sending the booking
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
+
+  // A message shown on the time step, e.g. "that time was just taken"
+  const [slotNotice, setSlotNotice] = useState(null);
 
   const update = (changes) => setBooking((b) => ({ ...b, ...changes }));
   const updateCustomer = (changes) =>
@@ -96,10 +101,22 @@ function Booking() {
         state: { booking: result },
         replace: true, // so the Back button doesn't return to a finished booking
       });
-    } catch {
-      setSubmitError(
-        "Sorry, something went wrong and your booking was not sent. Please try again."
-      );
+    } catch (err) {
+      if (err.status === 409 && err.code === "SLOT_UNAVAILABLE") {
+        // Someone else took this time a moment ago. Send the visitor back
+        // to choose again, with their other details kept.
+        update({ time: null });
+        setSlotNotice(err.message);
+        setStep(3);
+      } else if (err.status === 400) {
+        // The server did not like a detail. Show its first explanation.
+        const first = Object.values(err.errors || {})[0];
+        setSubmitError(first || "Some of your details need fixing. Please go back and check them.");
+      } else {
+        setSubmitError(
+          "Sorry, something went wrong and your booking was not sent. Please try again."
+        );
+      }
       setSubmitting(false);
     }
   };
@@ -142,6 +159,7 @@ function Booking() {
             {step === 2 && (
               <StepDate
                 selected={booking.date}
+                settingsState={settingsState}
                 // A new date means any earlier time no longer applies
                 onSelect={(date) => update({ date, time: null })}
               />
@@ -152,7 +170,11 @@ function Booking() {
                 service={service}
                 date={booking.date}
                 selected={booking.time}
-                onSelect={(time) => update({ time })}
+                notice={slotNotice}
+                onSelect={(time) => {
+                  update({ time });
+                  if (time) setSlotNotice(null);
+                }}
               />
             )}
 
