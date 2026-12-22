@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { login, me } from "../controllers/adminAuthController.js";
+import { getStats } from "../controllers/adminStatsController.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { rateLimit } from "../middleware/rateLimit.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -19,5 +20,6 @@ router.post("/login", loginLimiter, asyncHandler(login));
 // Everything below this line needs a signed-in admin
 router.use(requireAdmin);
 router.get("/me", asyncHandler(me));
+router.get("/stats", asyncHandler(getStats));
 
 export default router;

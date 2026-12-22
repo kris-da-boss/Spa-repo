@@ -75,3 +75,12 @@ export function formatTimeRange(startKey, durationMinutes) {
   const endKey = minutesToTimeKey(timeKeyToMinutes(startKey) + durationMinutes);
   return `${formatTimeKey(startKey)} to ${formatTimeKey(endKey)}`;
 }
+
+// "2026-12-22" -> "Tue 22 Dec"
+export function formatShortDate(key) {
+  return fromDateKey(key).toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+}
