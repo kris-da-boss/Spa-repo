@@ -10,6 +10,8 @@ import servicesRouter from "./routes/services.js";
 import availabilityRouter from "./routes/availability.js";
 import settingsRouter from "./routes/settings.js";
 import appointmentsRouter from "./routes/appointments.js";
+import adminRouter from "./routes/admin.js";
+import { seedAdminIfMissing } from "./utils/seedAdmin.js";
 
 const app = express();
 app.disable("x-powered-by"); // do not advertise that this is Express
@@ -63,6 +65,9 @@ app.use("/api/settings", settingsRouter);
 // Creating bookings
 app.use("/api/appointments", appointmentsRouter);
 
+// The owner's login and dashboard data (all protected)
+app.use("/api/admin", adminRouter);
+
 // ---- Anything else: not found ----------------------------------------------------
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
@@ -90,6 +95,11 @@ async function start() {
     await connectDB();
     await seedServicesIfEmpty();
     await seedSettingsIfMissing();
+    await seedAdminIfMissing();
+
+    if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+      console.warn("JWT_SECRET is missing or too short: admin login is disabled.");
+    }
 
     // Build the database indexes BEFORE accepting bookings. The unique index on
     // appointment cells is what makes double-booking impossible, so if it
