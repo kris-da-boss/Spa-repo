@@ -143,7 +143,12 @@ function AdminDashboard() {
           </div>
 
           <section className="mt-10">
-            <h2 className="font-display text-3xl font-semibold">Next appointments</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display text-3xl font-semibold">Next appointments</h2>
+              <Button to="/admin/appointments" variant="outline" className="!px-5 !py-2">
+                View all
+              </Button>
+            </div>
 
             {stats.next.length === 0 ? (
               <p className="mt-4 rounded-2xl border border-gold/30 bg-warm-white p-6">
