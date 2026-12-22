@@ -33,24 +33,30 @@ async function toApiError(response) {
   });
 }
 
-// GET a path like "/api/services" and return the JSON answer.
-export async function apiGet(path, { signal } = {}) {
+// The general-purpose request. Everything else is a shortcut for this.
+//   method: "GET", "POST", "PATCH" ...
+//   body:   an object to send as JSON (optional)
+//   token:  an admin login token (optional), sent as "Authorization: Bearer ..."
+export async function apiRequest(method, path, { body, signal, token } = {}) {
+  const headers = { Accept: "application/json" };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (token) headers.Authorization = `Bearer ${token}`;
+
   const response = await fetch(`${API_URL}${path}`, {
+    method,
     signal,
-    headers: { Accept: "application/json" },
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
   });
+
   if (!response.ok) throw await toApiError(response);
   return response.json();
 }
 
-// POST some data (as JSON) to a path and return the JSON answer.
-export async function apiPost(path, body, { signal } = {}) {
-  const response = await fetch(`${API_URL}${path}`, {
-    method: "POST",
-    signal,
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!response.ok) throw await toApiError(response);
-  return response.json();
-}
+export const apiGet = (path, options) => apiRequest("GET", path, options);
+
+export const apiPost = (path, body, options) =>
+  apiRequest("POST", path, { ...options, body });
+
+export const apiPatch = (path, body, options) =>
+  apiRequest("PATCH", path, { ...options, body });

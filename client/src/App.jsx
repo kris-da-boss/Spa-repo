@@ -1,7 +1,8 @@
-import { Routes, Route } from "react-router-dom";
-import Navbar from "./components/Navbar.jsx";
-import Footer from "./components/Footer.jsx";
+import { Routes, Route, Navigate } from "react-router-dom";
 import ScrollToTop from "./components/ScrollToTop.jsx";
+import PublicLayout from "./components/PublicLayout.jsx";
+import RequireAdmin from "./components/admin/RequireAdmin.jsx";
+import AdminLayout from "./components/admin/AdminLayout.jsx";
 import Home from "./pages/Home.jsx";
 import Services from "./pages/Services.jsx";
 import ServiceDetails from "./pages/ServiceDetails.jsx";
@@ -10,16 +11,16 @@ import BookingConfirmation from "./pages/BookingConfirmation.jsx";
 import ManageBooking from "./pages/ManageBooking.jsx";
 import Contact from "./pages/Contact.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import AdminLogin from "./pages/admin/AdminLogin.jsx";
+import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
 
 function App() {
   return (
-    <div className="flex min-h-screen flex-col">
+    <>
       <ScrollToTop />
-      <Navbar />
-
-      {/* flex-1 makes this area grow, pushing the footer to the bottom */}
-      <div className="flex-1">
-        <Routes>
+      <Routes>
+        {/* Public website: has the navbar and footer */}
+        <Route element={<PublicLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/services" element={<Services />} />
           <Route path="/services/:slug" element={<ServiceDetails />} />
@@ -28,11 +29,18 @@ function App() {
           <Route path="/manage-booking" element={<ManageBooking />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<NotFound />} />
-        </Routes>
-      </div>
+        </Route>
 
-      <Footer />
-    </div>
+        {/* Admin: its own pages, no public navbar or footer */}
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin" element={<RequireAdmin />}>
+          <Route element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
+          </Route>
+        </Route>
+      </Routes>
+    </>
   );
 }
 
