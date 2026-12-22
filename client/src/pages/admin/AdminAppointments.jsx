@@ -7,6 +7,9 @@ import {
   LuPhone,
   LuMail,
   LuStickyNote,
+  LuCircleCheck,
+  LuCircleX,
+  LuBadgeCheck,
 } from "react-icons/lu";
 import { FaWhatsapp } from "react-icons/fa6";
 import { useAdminAuth } from "../../context/AdminAuthContext.jsx";
@@ -55,8 +58,31 @@ const when = (iso) =>
   });
 
 // One appointment. Tap it to open the customer's details.
-function AppointmentRow({ a }) {
+function AppointmentRow({ a, today, onUpdated }) {
+  const { api } = useAdminAuth();
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false); // an action is being sent
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const [message, setMessage] = useState(null); // { type: "ok" | "error", text }
+
+  // Send an action (confirmed / cancelled / completed) to the server
+  const changeStatus = async (status, doneText) => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const updated = await api.patch(`/api/admin/appointments/${a.id}/status`, { status });
+      onUpdated(updated); // update this card in the list
+      setConfirmingCancel(false);
+      setMessage({ type: "ok", text: doneText });
+    } catch (err) {
+      setMessage({
+        type: "error",
+        text: err.status === 409 || err.status === 400 ? err.message : "Something went wrong. Please try again.",
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <li className="rounded-2xl border border-gold/30 bg-warm-white">
@@ -131,6 +157,82 @@ function AppointmentRow({ a }) {
             </p>
           )}
 
+          {/* ---- Actions ---- */}
+          {message && (
+            <p
+              role={message.type === "error" ? "alert" : "status"}
+              className={`flex items-start gap-2 rounded-xl p-3 font-medium ${
+                message.type === "error" ? "bg-red-50 text-red-800" : "bg-green-50 text-green-900"
+              }`}
+            >
+              {message.type === "error" ? (
+                <LuTriangleAlert className="mt-0.5 shrink-0" size={16} />
+              ) : (
+                <LuCircleCheck className="mt-0.5 shrink-0" size={16} />
+              )}
+              {message.text}
+            </p>
+          )}
+
+          {!confirmingCancel && (a.status === "pending" || a.status === "confirmed") && (
+            <div className="flex flex-wrap gap-2">
+              {a.status === "pending" && (
+                <Button
+                  className="gap-2 !px-5 !py-2"
+                  disabled={busy}
+                  onClick={() => changeStatus("confirmed", "Booking confirmed.")}
+                >
+                  <LuCircleCheck size={16} />
+                  Confirm
+                </Button>
+              )}
+              {a.status === "confirmed" && a.date <= today && (
+                <Button
+                  className="gap-2 !px-5 !py-2"
+                  disabled={busy}
+                  onClick={() => changeStatus("completed", "Marked as completed.")}
+                >
+                  <LuBadgeCheck size={16} />
+                  Mark completed
+                </Button>
+              )}
+              <Button
+                variant="outline"
+                className="gap-2 !px-5 !py-2"
+                disabled={busy}
+                onClick={() => setConfirmingCancel(true)}
+              >
+                <LuCircleX size={16} />
+                Cancel booking
+              </Button>
+            </div>
+          )}
+
+          {confirmingCancel && (
+            <div className="rounded-2xl border border-gold/40 bg-beige/60 p-4">
+              <p className="font-semibold">Cancel this booking?</p>
+              <p className="mt-1">This frees the time for other customers and cannot be undone.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button
+                  className="gap-2 !px-5 !py-2"
+                  disabled={busy}
+                  onClick={() => changeStatus("cancelled", "Booking cancelled.")}
+                >
+                  {busy ? <LuLoader className="animate-spin" size={16} /> : null}
+                  Yes, cancel it
+                </Button>
+                <Button
+                  variant="outline"
+                  className="!px-5 !py-2"
+                  disabled={busy}
+                  onClick={() => setConfirmingCancel(false)}
+                >
+                  Keep it
+                </Button>
+              </div>
+            </div>
+          )}
+
           <p className="text-xs">
             Booked {when(a.createdAt)}
             {a.cancelledAt &&
@@ -153,7 +255,7 @@ function AdminAppointments() {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounced(search, 400);
 
-  const [data, setData] = useState({ state: "loading", items: [], total: 0, page: 1, pages: 1 });
+  const [data, setData] = useState({ state: "loading", items: [], total: 0, page: 1, pages: 1, today: "" });
   const [errorMessage, setErrorMessage] = useState("");
   const [loadingMore, setLoadingMore] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -182,7 +284,7 @@ function AdminAppointments() {
       .get(`/api/admin/appointments?${query}&page=1`)
       .then((res) => {
         if (cancelled) return;
-        setData({ state: "ready", items: res.items, total: res.total, page: res.page, pages: res.pages });
+        setData({ state: "ready", items: res.items, total: res.total, page: res.page, pages: res.pages, today: res.today });
       })
       .catch((err) => {
         if (cancelled) return;
@@ -213,6 +315,13 @@ function AdminAppointments() {
     }
   };
 
+  // Swap one card for its updated version (after confirm, cancel or complete)
+  const replaceItem = (updated) =>
+    setData((d) => ({
+      ...d,
+      items: d.items.map((item) => (item.id === updated.id ? updated : item)),
+    }));
+
   const clearFilters = () => {
     setStatus("");
     setRange("upcoming");
@@ -242,7 +351,7 @@ function AdminAppointments() {
 
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-sage-dark">When</p>
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {rangeOptions.map((o) => (
               <button key={o.value} type="button" onClick={() => setRange(o.value)} className={chip(range === o.value)}>
                 {o.label}
@@ -266,7 +375,7 @@ function AdminAppointments() {
 
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-sage-dark">Status</p>
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {statusOptions.map((o) => (
               <button key={o.value} type="button" onClick={() => setStatus(o.value)} className={chip(status === o.value)}>
                 {o.label}
@@ -315,7 +424,7 @@ function AdminAppointments() {
             ) : (
               <ul className="space-y-3">
                 {data.items.map((a) => (
-                  <AppointmentRow key={a.id} a={a} />
+                  <AppointmentRow key={a.id} a={a} today={data.today} onUpdated={replaceItem} />
                 ))}
               </ul>
             )}

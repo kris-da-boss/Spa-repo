@@ -1,7 +1,10 @@
 import { Router } from "express";
 import { login, me } from "../controllers/adminAuthController.js";
 import { getStats } from "../controllers/adminStatsController.js";
-import { listAppointments } from "../controllers/adminAppointmentsController.js";
+import {
+  listAppointments,
+  updateAppointmentStatus,
+} from "../controllers/adminAppointmentsController.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { rateLimit } from "../middleware/rateLimit.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -23,5 +26,6 @@ router.use(requireAdmin);
 router.get("/me", asyncHandler(me));
 router.get("/stats", asyncHandler(getStats));
 router.get("/appointments", asyncHandler(listAppointments));
+router.patch("/appointments/:id/status", asyncHandler(updateAppointmentStatus));
 
 export default router;

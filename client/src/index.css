@@ -44,3 +44,12 @@ body {
 body {
   overflow-x: clip;
 }
+
+/* Hide the scrollbar on a row that scrolls sideways (it still scrolls by swiping) */
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

@@ -46,7 +46,7 @@ function AdminLayout() {
           </div>
         </Container>
 
-        <Container className="flex gap-2 overflow-x-auto pb-3">
+        <Container className="no-scrollbar flex gap-2 overflow-x-auto pb-3">
           {links.map(({ to, label, Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={linkClass}>
               <Icon size={16} />
