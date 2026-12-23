@@ -48,6 +48,10 @@ const appointmentSchema = new mongoose.Schema(
 
     cancelledAt: { type: Date, default: null },
     cancelledBy: { type: String, enum: ["customer", "admin"] }, // who cancelled it
+
+    // Set when the owner moves the booking to another time
+    rescheduledAt: { type: Date },
+    rescheduleCount: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

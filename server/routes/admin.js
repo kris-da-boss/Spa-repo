@@ -4,6 +4,8 @@ import { getStats } from "../controllers/adminStatsController.js";
 import {
   listAppointments,
   updateAppointmentStatus,
+  getMoveAvailability,
+  rescheduleAppointment,
 } from "../controllers/adminAppointmentsController.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { rateLimit } from "../middleware/rateLimit.js";
@@ -27,5 +29,7 @@ router.get("/me", asyncHandler(me));
 router.get("/stats", asyncHandler(getStats));
 router.get("/appointments", asyncHandler(listAppointments));
 router.patch("/appointments/:id/status", asyncHandler(updateAppointmentStatus));
+router.get("/appointments/:id/availability", asyncHandler(getMoveAvailability));
+router.patch("/appointments/:id/reschedule", asyncHandler(rescheduleAppointment));
 
 export default router;

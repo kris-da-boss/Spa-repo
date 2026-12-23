@@ -25,5 +25,6 @@ export function toAdminAppointment(a) {
     createdAt: a.createdAt,
     cancelledAt: a.cancelledAt ?? null,
     cancelledBy: a.cancelledBy ?? null,
+    rescheduledAt: a.rescheduledAt ?? null,
   };
 }
