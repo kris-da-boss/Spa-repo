@@ -5,6 +5,8 @@ import { useAdminAuth } from "../../context/AdminAuthContext.jsx";
 import { useAdminPageMeta } from "../../hooks/useAdminPageMeta.js";
 import Button from "../../components/Button.jsx";
 import FormField from "../../components/booking/FormField.jsx";
+import MediaUpload from "../../components/admin/MediaUpload.jsx";
+import { optimizeImageUrl, optimizeVideoUrl, posterFromVideoUrl } from "../../utils/cloudinary.js";
 
 const emptyForm = {
   name: "",
@@ -189,7 +191,7 @@ function AdminServiceEdit() {
         <div className="space-y-5 rounded-2xl bg-beige/40 p-4">
           <p className="font-semibold">Pictures and video</p>
           <p className="text-sm">
-            Paste an address such as /images/services/pedicure.jpg. Upload buttons arrive in the next step.
+            Upload from your phone, or paste an address such as /images/services/pedicure.jpg.
           </p>
           <div className="flex items-center gap-4">
             <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-beige">
@@ -203,7 +205,27 @@ function AdminServiceEdit() {
               <FormField label="Picture" name="image" value={form.image} onChange={set("image")} error={fieldErrors.image} placeholder="/images/services/example.jpg" />
             </div>
           </div>
+          <MediaUpload
+            kind="image"
+            label="Upload a photo"
+            onUploaded={(result) => set("image")(optimizeImageUrl(result.secure_url))}
+          />
           <FormField label="Moving clip (optional)" name="video" value={form.video} onChange={set("video")} error={fieldErrors.video} placeholder="/media/services/example.mp4" />
+          <MediaUpload
+            kind="video"
+            label="Upload a video clip"
+            onUploaded={(result) => {
+              // Use the compressed video, and make a cover picture from it automatically
+              setForm((f) => ({
+                ...f,
+                video: optimizeVideoUrl(result.secure_url),
+                poster: f.poster || posterFromVideoUrl(result.secure_url),
+              }));
+            }}
+          />
+          <p className="text-sm">
+            Short clips (10 to 20 seconds) work best. They play silently and repeat, like a moving photo.
+          </p>
           <FormField label="Clip cover picture (optional)" name="poster" value={form.poster} onChange={set("poster")} error={fieldErrors.poster} placeholder="/media/services/example.jpg" />
         </div>
 
