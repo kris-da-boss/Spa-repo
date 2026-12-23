@@ -7,6 +7,14 @@ import {
   getMoveAvailability,
   rescheduleAppointment,
 } from "../controllers/adminAppointmentsController.js";
+import {
+  listServices,
+  getService,
+  createService,
+  updateService,
+  deleteService,
+  reorderServices,
+} from "../controllers/adminServicesController.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { rateLimit } from "../middleware/rateLimit.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -31,5 +39,13 @@ router.get("/appointments", asyncHandler(listAppointments));
 router.patch("/appointments/:id/status", asyncHandler(updateAppointmentStatus));
 router.get("/appointments/:id/availability", asyncHandler(getMoveAvailability));
 router.patch("/appointments/:id/reschedule", asyncHandler(rescheduleAppointment));
+
+// Managing treatments (note: "reorder" must come before "/:id")
+router.get("/services", asyncHandler(listServices));
+router.post("/services", asyncHandler(createService));
+router.post("/services/reorder", asyncHandler(reorderServices));
+router.get("/services/:id", asyncHandler(getService));
+router.patch("/services/:id", asyncHandler(updateService));
+router.delete("/services/:id", asyncHandler(deleteService));
 
 export default router;

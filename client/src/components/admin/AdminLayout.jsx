@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { LuLeaf, LuLogOut, LuExternalLink, LuLayoutDashboard, LuCalendarDays } from "react-icons/lu";
+import { LuLeaf, LuLogOut, LuExternalLink, LuLayoutDashboard, LuCalendarDays, LuSparkles } from "react-icons/lu";
 import Container from "../Container.jsx";
 import { useAdminAuth } from "../../context/AdminAuthContext.jsx";
 
@@ -7,6 +7,7 @@ import { useAdminAuth } from "../../context/AdminAuthContext.jsx";
 const links = [
   { to: "/admin", label: "Dashboard", Icon: LuLayoutDashboard, end: true },
   { to: "/admin/appointments", label: "Appointments", Icon: LuCalendarDays },
+  { to: "/admin/services", label: "Services", Icon: LuSparkles },
 ];
 
 function AdminLayout() {
@@ -46,7 +47,7 @@ function AdminLayout() {
           </div>
         </Container>
 
-        <Container className="no-scrollbar flex gap-2 overflow-x-auto pb-3">
+        <Container className="flex gap-2 overflow-x-auto pb-3">
           {links.map(({ to, label, Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={linkClass}>
               <Icon size={16} />

@@ -14,6 +14,8 @@ import NotFound from "./pages/NotFound.jsx";
 import AdminLogin from "./pages/admin/AdminLogin.jsx";
 import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
 import AdminAppointments from "./pages/admin/AdminAppointments.jsx";
+import AdminServices from "./pages/admin/AdminServices.jsx";
+import AdminServiceEdit from "./pages/admin/AdminServiceEdit.jsx";
 
 function App() {
   return (
@@ -38,6 +40,9 @@ function App() {
           <Route element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
             <Route path="appointments" element={<AdminAppointments />} />
+            <Route path="services" element={<AdminServices />} />
+            <Route path="services/new" element={<AdminServiceEdit />} />
+            <Route path="services/:id" element={<AdminServiceEdit />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>
         </Route>
