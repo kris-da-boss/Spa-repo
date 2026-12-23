@@ -16,6 +16,7 @@ import {
   reorderServices,
 } from "../controllers/adminServicesController.js";
 import { createUploadSignature } from "../controllers/adminUploadsController.js";
+import { getAdminSettings, updateAdminSettings } from "../controllers/adminSettingsController.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { rateLimit } from "../middleware/rateLimit.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -40,6 +41,10 @@ router.get("/appointments", asyncHandler(listAppointments));
 router.patch("/appointments/:id/status", asyncHandler(updateAppointmentStatus));
 router.get("/appointments/:id/availability", asyncHandler(getMoveAvailability));
 router.patch("/appointments/:id/reschedule", asyncHandler(rescheduleAppointment));
+
+// Opening hours, booking rules and blocked dates
+router.get("/settings", asyncHandler(getAdminSettings));
+router.patch("/settings", asyncHandler(updateAdminSettings));
 
 // Permission slips for uploading pictures and videos to Cloudinary
 router.post("/uploads/sign", asyncHandler(createUploadSignature));
