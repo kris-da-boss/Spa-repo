@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   LuSearch,
   LuLoader,
@@ -10,14 +11,12 @@ import {
   LuCircleCheck,
   LuCircleX,
   LuBadgeCheck,
-  LuCalendarClock,
 } from "react-icons/lu";
 import { FaWhatsapp } from "react-icons/fa6";
 import { useAdminAuth } from "../../context/AdminAuthContext.jsx";
 import { useAdminPageMeta } from "../../hooks/useAdminPageMeta.js";
 import { useDebounced } from "../../hooks/useDebounced.js";
 import StatusBadge from "../../components/admin/StatusBadge.jsx";
-import ReschedulePanel from "../../components/admin/ReschedulePanel.jsx";
 import Button from "../../components/Button.jsx";
 import { formatShortDate, formatTimeKey } from "../../utils/dates.js";
 import { formatPrice, formatDuration } from "../../utils/format.js";
@@ -65,7 +64,6 @@ function AppointmentRow({ a, today, onUpdated }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false); // an action is being sent
   const [confirmingCancel, setConfirmingCancel] = useState(false);
-  const [rescheduling, setRescheduling] = useState(false); // the move panel is open
   const [message, setMessage] = useState(null); // { type: "ok" | "error", text }
 
   // Send an action (confirmed / cancelled / completed) to the server
@@ -177,7 +175,7 @@ function AppointmentRow({ a, today, onUpdated }) {
             </p>
           )}
 
-          {!confirmingCancel && !rescheduling && (a.status === "pending" || a.status === "confirmed") && (
+          {!confirmingCancel && (a.status === "pending" || a.status === "confirmed") && (
             <div className="flex flex-wrap gap-2">
               {a.status === "pending" && (
                 <Button
@@ -203,33 +201,12 @@ function AppointmentRow({ a, today, onUpdated }) {
                 variant="outline"
                 className="gap-2 !px-5 !py-2"
                 disabled={busy}
-                onClick={() => setRescheduling(true)}
-              >
-                <LuCalendarClock size={16} />
-                Reschedule
-              </Button>
-              <Button
-                variant="outline"
-                className="gap-2 !px-5 !py-2"
-                disabled={busy}
                 onClick={() => setConfirmingCancel(true)}
               >
                 <LuCircleX size={16} />
                 Cancel booking
               </Button>
             </div>
-          )}
-
-          {rescheduling && (
-            <ReschedulePanel
-              appointment={a}
-              onClose={() => setRescheduling(false)}
-              onMoved={(updated) => {
-                onUpdated(updated);
-                setRescheduling(false);
-                setMessage({ type: "ok", text: "Appointment rescheduled." });
-              }}
-            />
           )}
 
           {confirmingCancel && (
@@ -261,7 +238,6 @@ function AppointmentRow({ a, today, onUpdated }) {
             Booked {when(a.createdAt)}
             {a.cancelledAt &&
               ` · Cancelled ${when(a.cancelledAt)} by ${a.cancelledBy || "unknown"}`}
-            {a.rescheduledAt && ` · Rescheduled ${when(a.rescheduledAt)}`}
           </p>
         </div>
       )}
@@ -273,11 +249,15 @@ function AdminAppointments() {
   useAdminPageMeta("Appointments");
   const { api } = useAdminAuth();
 
+  // The calendar links here with ?q=REFERENCE to show one booking
+  const [searchParams] = useSearchParams();
+  const startingSearch = searchParams.get("q") || "";
+
   const [status, setStatus] = useState("");
-  const [range, setRange] = useState("upcoming");
+  const [range, setRange] = useState(startingSearch ? "all" : "upcoming");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(startingSearch);
   const debouncedSearch = useDebounced(search, 400);
 
   const [data, setData] = useState({ state: "loading", items: [], total: 0, page: 1, pages: 1, today: "" });

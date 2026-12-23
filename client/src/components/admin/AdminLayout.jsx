@@ -1,11 +1,12 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { LuLeaf, LuLogOut, LuExternalLink, LuLayoutDashboard, LuCalendarDays, LuSparkles, LuClock } from "react-icons/lu";
+import { LuLeaf, LuLogOut, LuExternalLink, LuLayoutDashboard, LuCalendarDays, LuSparkles, LuClock, LuCalendarRange } from "react-icons/lu";
 import Container from "../Container.jsx";
 import { useAdminAuth } from "../../context/AdminAuthContext.jsx";
 
 // Admin pages: a simple header with navigation and a sign-out button.
 const links = [
   { to: "/admin", label: "Dashboard", Icon: LuLayoutDashboard, end: true },
+  { to: "/admin/calendar", label: "Calendar", Icon: LuCalendarRange },
   { to: "/admin/appointments", label: "Appointments", Icon: LuCalendarDays },
   { to: "/admin/services", label: "Services", Icon: LuSparkles },
   { to: "/admin/settings", label: "Hours & rules", Icon: LuClock },

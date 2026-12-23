@@ -17,6 +17,12 @@ import {
 } from "../controllers/adminServicesController.js";
 import { createUploadSignature } from "../controllers/adminUploadsController.js";
 import { getAdminSettings, updateAdminSettings } from "../controllers/adminSettingsController.js";
+import {
+  getDaySchedule,
+  getMonthOverview,
+  createBlock,
+  deleteBlock,
+} from "../controllers/adminScheduleController.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { rateLimit } from "../middleware/rateLimit.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -41,6 +47,12 @@ router.get("/appointments", asyncHandler(listAppointments));
 router.patch("/appointments/:id/status", asyncHandler(updateAppointmentStatus));
 router.get("/appointments/:id/availability", asyncHandler(getMoveAvailability));
 router.patch("/appointments/:id/reschedule", asyncHandler(rescheduleAppointment));
+
+// The schedule calendar, and time the owner blocks off
+router.get("/schedule", asyncHandler(getDaySchedule));
+router.get("/schedule/month", asyncHandler(getMonthOverview));
+router.post("/blocks", asyncHandler(createBlock));
+router.delete("/blocks/:id", asyncHandler(deleteBlock));
 
 // Opening hours, booking rules and blocked dates
 router.get("/settings", asyncHandler(getAdminSettings));

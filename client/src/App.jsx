@@ -17,6 +17,7 @@ import AdminAppointments from "./pages/admin/AdminAppointments.jsx";
 import AdminServices from "./pages/admin/AdminServices.jsx";
 import AdminServiceEdit from "./pages/admin/AdminServiceEdit.jsx";
 import AdminSettings from "./pages/admin/AdminSettings.jsx";
+import AdminCalendar from "./pages/admin/AdminCalendar.jsx";
 
 function App() {
   return (
@@ -40,6 +41,7 @@ function App() {
         <Route path="/admin" element={<RequireAdmin />}>
           <Route element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
+            <Route path="calendar" element={<AdminCalendar />} />
             <Route path="appointments" element={<AdminAppointments />} />
             <Route path="services" element={<AdminServices />} />
             <Route path="services/new" element={<AdminServiceEdit />} />
