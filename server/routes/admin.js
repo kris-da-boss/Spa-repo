@@ -23,6 +23,14 @@ import {
   createBlock,
   deleteBlock,
 } from "../controllers/adminScheduleController.js";
+import {
+  listMedia,
+  getMedia,
+  createMedia,
+  updateMedia,
+  deleteMedia,
+  reorderMedia,
+} from "../controllers/adminMediaController.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { rateLimit } from "../middleware/rateLimit.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -53,6 +61,14 @@ router.get("/schedule", asyncHandler(getDaySchedule));
 router.get("/schedule/month", asyncHandler(getMonthOverview));
 router.post("/blocks", asyncHandler(createBlock));
 router.delete("/blocks/:id", asyncHandler(deleteBlock));
+
+// Homepage photos, videos and write-ups (note: "reorder" before "/:id")
+router.get("/media", asyncHandler(listMedia));
+router.post("/media", asyncHandler(createMedia));
+router.post("/media/reorder", asyncHandler(reorderMedia));
+router.get("/media/:id", asyncHandler(getMedia));
+router.patch("/media/:id", asyncHandler(updateMedia));
+router.delete("/media/:id", asyncHandler(deleteMedia));
 
 // Opening hours, booking rules and blocked dates
 router.get("/settings", asyncHandler(getAdminSettings));

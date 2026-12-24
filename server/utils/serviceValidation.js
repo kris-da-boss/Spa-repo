@@ -7,7 +7,7 @@
 //   - or a Cloudinary address (where uploaded files will live)
 const sitePath = /^\/[A-Za-z0-9/_\-.]{1,200}$/;
 const cloudinaryUrl = /^https:\/\/res\.cloudinary\.com\/[A-Za-z0-9_-]+\/(image|video)\/upload\/[^\s"'<>]{1,300}$/;
-const isMediaRef = (value) => sitePath.test(value) || cloudinaryUrl.test(value);
+export const isMediaRef = (value) => sitePath.test(value) || cloudinaryUrl.test(value);
 
 const slugPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 

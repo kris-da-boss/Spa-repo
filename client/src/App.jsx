@@ -18,6 +18,8 @@ import AdminServices from "./pages/admin/AdminServices.jsx";
 import AdminServiceEdit from "./pages/admin/AdminServiceEdit.jsx";
 import AdminSettings from "./pages/admin/AdminSettings.jsx";
 import AdminCalendar from "./pages/admin/AdminCalendar.jsx";
+import AdminMedia from "./pages/admin/AdminMedia.jsx";
+import AdminMediaEdit from "./pages/admin/AdminMediaEdit.jsx";
 
 function App() {
   return (
@@ -46,6 +48,9 @@ function App() {
             <Route path="services" element={<AdminServices />} />
             <Route path="services/new" element={<AdminServiceEdit />} />
             <Route path="services/:id" element={<AdminServiceEdit />} />
+            <Route path="media" element={<AdminMedia />} />
+            <Route path="media/new" element={<AdminMediaEdit />} />
+            <Route path="media/:id" element={<AdminMediaEdit />} />
             <Route path="settings" element={<AdminSettings />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>

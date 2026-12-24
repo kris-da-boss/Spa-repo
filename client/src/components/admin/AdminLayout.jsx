@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { LuLeaf, LuLogOut, LuExternalLink, LuLayoutDashboard, LuCalendarDays, LuSparkles, LuClock, LuCalendarRange } from "react-icons/lu";
+import { LuLeaf, LuLogOut, LuExternalLink, LuLayoutDashboard, LuCalendarDays, LuSparkles, LuClock, LuCalendarRange, LuImage } from "react-icons/lu";
 import Container from "../Container.jsx";
 import { useAdminAuth } from "../../context/AdminAuthContext.jsx";
 
@@ -9,6 +9,7 @@ const links = [
   { to: "/admin/calendar", label: "Calendar", Icon: LuCalendarRange },
   { to: "/admin/appointments", label: "Appointments", Icon: LuCalendarDays },
   { to: "/admin/services", label: "Services", Icon: LuSparkles },
+  { to: "/admin/media", label: "Homepage media", Icon: LuImage },
   { to: "/admin/settings", label: "Hours & rules", Icon: LuClock },
 ];
 

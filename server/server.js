@@ -11,6 +11,8 @@ import availabilityRouter from "./routes/availability.js";
 import settingsRouter from "./routes/settings.js";
 import appointmentsRouter from "./routes/appointments.js";
 import adminRouter from "./routes/admin.js";
+import mediaRouter from "./routes/media.js";
+import { seedMediaIfEmpty } from "./utils/seedMedia.js";
 import { seedAdminIfMissing } from "./utils/seedAdmin.js";
 
 const app = express();
@@ -65,6 +67,9 @@ app.use("/api/settings", settingsRouter);
 // Creating bookings
 app.use("/api/appointments", appointmentsRouter);
 
+// The homepage photos and videos (public)
+app.use("/api/media", mediaRouter);
+
 // The owner's login and dashboard data (all protected)
 app.use("/api/admin", adminRouter);
 
@@ -96,6 +101,7 @@ async function start() {
     await seedServicesIfEmpty();
     await seedSettingsIfMissing();
     await seedAdminIfMissing();
+    await seedMediaIfEmpty();
 
     if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
       console.warn("JWT_SECRET is missing or too short: admin login is disabled.");
