@@ -4,6 +4,29 @@ const dateText = /^\d{4}-\d{2}-\d{2}$/;
 
 export const APPOINTMENT_STATUSES = ["pending", "confirmed", "cancelled", "completed"];
 
+const emailJobSchema = new mongoose.Schema(
+  {
+    key: { type: String, required: true },
+    type: {
+      type: String,
+      enum: ["booking_received", "confirmed", "cancelled", "rescheduled", "reminder"],
+      required: true,
+    },
+    status: {
+      type: String,
+      enum: ["pending", "sending", "sent", "failed", "cancelled"],
+      default: "pending",
+    },
+    scheduledAt: { type: Date, default: Date.now },
+    attempts: { type: Number, default: 0 },
+    lockedAt: { type: Date, default: null },
+    sentAt: { type: Date, default: null },
+    lastError: { type: String, default: "" },
+    reminderVersion: { type: Number, default: null },
+  },
+  { _id: false }
+);
+
 const appointmentSchema = new mongoose.Schema(
   {
     // What the customer quotes, like "SPA-K7M2QX"
@@ -52,6 +75,11 @@ const appointmentSchema = new mongoose.Schema(
     // Set when the owner moves the booking to another time
     rescheduledAt: { type: Date },
     rescheduleCount: { type: Number, default: 0 },
+
+    // Durable notification outbox. Jobs live with the appointment so booking
+    // changes and notification requests can be written in the same DB update.
+    emailJobs: { type: [emailJobSchema], default: [] },
+    reminderVersion: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

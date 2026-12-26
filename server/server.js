@@ -98,6 +98,11 @@ app.use((err, req, res, next) => {
 async function start() {
   try {
     await connectDB();
+    // Backfill notification fields for appointments created before Phase 10.
+    await Appointment.updateMany(
+      { emailJobs: { $exists: false } },
+      { $set: { emailJobs: [], reminderVersion: 0 } }
+    );
     await seedServicesIfEmpty();
     await seedSettingsIfMissing();
     await seedAdminIfMissing();

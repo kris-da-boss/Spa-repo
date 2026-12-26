@@ -7,6 +7,7 @@ import { cellsFor, computeSlots } from "../utils/slots.js";
 import { getSettings } from "../utils/settings.js";
 import { getOccupiedCells } from "../utils/availability.js";
 import { makeReference } from "../utils/reference.js";
+import { makeEmailJob } from "../utils/emailJobs.js";
 
 const THERAPIST = "main"; // version 1 has a single therapist
 
@@ -125,6 +126,7 @@ export async function createAppointment(req, res) {
       cells,
       status: "pending",
       holdsSlot: true,
+      emailJobs: [makeEmailJob("booking_received", `booking-received:${reference}`)],
     }));
 
     return res.status(201).json(toPublicBooking(appointment));
@@ -213,6 +215,9 @@ export async function cancelAppointment(req, res) {
         holdsSlot: false,
         cancelledAt: new Date(),
         cancelledBy: "customer",
+      },
+      $push: {
+        emailJobs: makeEmailJob("cancelled", `cancelled:${appointment._id}`),
       },
     },
     { new: true }

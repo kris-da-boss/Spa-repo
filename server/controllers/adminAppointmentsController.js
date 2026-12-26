@@ -7,6 +7,7 @@ import { buildBookingTimes } from "../utils/bookingTimes.js";
 import { parseListQuery } from "../utils/listQuery.js";
 import { toAdminAppointment } from "../utils/adminShape.js";
 import { NEXT_STATUSES, canTransition, buildStatusUpdate } from "../utils/transitions.js";
+import { makeEmailJob, reminderSchedule } from "../utils/emailJobs.js";
 
 const objectIdText = /^[a-f0-9]{24}$/i; // what a database id looks like
 
@@ -73,9 +74,26 @@ export async function updateAppointmentStatus(req, res) {
 
   // One atomic step: only change it if it is STILL in the status we just
   // looked at (so two people clicking at once cannot clash).
+  const now = new Date();
+  const setFields = buildStatusUpdate(next, now);
+  const update = { $set: setFields };
+  const jobs = [];
+
+  if (next === "confirmed") {
+    jobs.push(makeEmailJob("confirmed", `confirmed:${appointment._id}`, now));
+    const version = appointment.reminderVersion || 0;
+    jobs.push(makeEmailJob("reminder", `reminder:${appointment._id}:${version}`, reminderSchedule(appointment.startsAt), version));
+  }
+
+  if (next === "cancelled") {
+    jobs.push(makeEmailJob("cancelled", `cancelled:${appointment._id}`, now));
+  }
+
+  if (jobs.length) update.$push = { emailJobs: { $each: jobs } };
+
   const updated = await Appointment.findOneAndUpdate(
     { _id: id, status: appointment.status },
-    { $set: buildStatusUpdate(next, new Date()) },
+    update,
     { new: true }
   ).lean();
 
@@ -189,6 +207,19 @@ export async function rescheduleAppointment(req, res) {
   // The real guard: the unique index on `cells` refuses the change if anyone
   // took an overlapping time a moment ago.
   try {
+    const nextRescheduleCount = (appointment.rescheduleCount || 0) + 1;
+    const nextReminderVersion = (appointment.reminderVersion || 0) + 1;
+    const now = new Date();
+    const jobs = [makeEmailJob("rescheduled", `rescheduled:${appointment._id}:${nextRescheduleCount}`, now)];
+    if (appointment.status === "confirmed") {
+      jobs.push(makeEmailJob(
+        "reminder",
+        `reminder:${appointment._id}:${nextReminderVersion}`,
+        reminderSchedule(times.startsAt),
+        nextReminderVersion
+      ));
+    }
+
     const updated = await Appointment.findOneAndUpdate(
       { _id: id, status: appointment.status, holdsSlot: true },
       {
@@ -198,9 +229,11 @@ export async function rescheduleAppointment(req, res) {
           endMinutes: times.endMinutes,
           startsAt: times.startsAt,
           cells: times.cells,
-          rescheduledAt: new Date(),
+          rescheduledAt: now,
+          reminderVersion: nextReminderVersion,
         },
         $inc: { rescheduleCount: 1 },
+        $push: { emailJobs: { $each: jobs } },
       },
       { new: true }
     ).lean();
