@@ -12,6 +12,8 @@ import settingsRouter from "./routes/settings.js";
 import appointmentsRouter from "./routes/appointments.js";
 import adminRouter from "./routes/admin.js";
 import mediaRouter from "./routes/media.js";
+import cronRouter from "./routes/cron.js";
+import { startReminderScheduler } from "./jobs/reminderScheduler.js";
 import { seedMediaIfEmpty } from "./utils/seedMedia.js";
 import { seedAdminIfMissing } from "./utils/seedAdmin.js";
 
@@ -67,6 +69,9 @@ app.use("/api/settings", settingsRouter);
 // Creating bookings
 app.use("/api/appointments", appointmentsRouter);
 
+// Called by an outside timer to send due reminders (needs a secret)
+app.use("/api/cron", cronRouter);
+
 // The homepage photos and videos (public)
 app.use("/api/media", mediaRouter);
 
@@ -113,7 +118,10 @@ async function start() {
     await Appointment.init();
     console.log("Appointment indexes ready");
 
-    app.listen(PORT, () => console.log(`Server listening on port ${PORT}`));
+    app.listen(PORT, () => {
+      console.log(`Server listening on port ${PORT}`);
+      startReminderScheduler();
+    });
   } catch (error) {
     console.error("Could not start the server:", error.message);
     process.exit(1); // stop, so Render shows the failure in its logs

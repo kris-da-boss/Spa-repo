@@ -11,6 +11,7 @@ import {
 import { useAdminAuth } from "../../context/AdminAuthContext.jsx";
 import { useAdminPageMeta } from "../../hooks/useAdminPageMeta.js";
 import Button from "../../components/Button.jsx";
+import EmailPanel from "../../components/admin/EmailPanel.jsx";
 import { formatLongDate, formatShortDate, toDateKey } from "../../utils/dates.js";
 
 // Monday first, like the public site
@@ -368,6 +369,8 @@ function AdminSettings() {
           </Button>
           <p className="text-sm">Nothing changes for customers until you tap Save.</p>
         </div>
+
+        <EmailPanel />
       </div>
     </div>
   );

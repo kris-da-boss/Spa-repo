@@ -52,6 +52,13 @@ const appointmentSchema = new mongoose.Schema(
     // Set when the owner moves the booking to another time
     rescheduledAt: { type: Date },
     rescheduleCount: { type: Number, default: 0 },
+
+    // Reminder emails. A date means "already sent" (or being sent right now),
+    // so the same reminder can never go out twice.
+    reminder24SentAt: { type: Date, default: null },
+    reminder3SentAt: { type: Date, default: null },
+    reminder24Attempts: { type: Number, default: 0 },
+    reminder3Attempts: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

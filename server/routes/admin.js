@@ -31,6 +31,7 @@ import {
   deleteMedia,
   reorderMedia,
 } from "../controllers/adminMediaController.js";
+import { emailStatus, sendTest } from "../controllers/adminEmailController.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { rateLimit } from "../middleware/rateLimit.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -69,6 +70,14 @@ router.post("/media/reorder", asyncHandler(reorderMedia));
 router.get("/media/:id", asyncHandler(getMedia));
 router.patch("/media/:id", asyncHandler(updateMedia));
 router.delete("/media/:id", asyncHandler(deleteMedia));
+
+// Is email working? (and a button to send a test)
+router.get("/email/status", asyncHandler(emailStatus));
+router.post(
+  "/email/test",
+  rateLimit({ windowMs: 15 * 60 * 1000, max: 5, message: "Please wait a few minutes before sending another test." }),
+  asyncHandler(sendTest)
+);
 
 // Opening hours, booking rules and blocked dates
 router.get("/settings", asyncHandler(getAdminSettings));

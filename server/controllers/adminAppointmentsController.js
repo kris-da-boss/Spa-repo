@@ -4,6 +4,7 @@ import { nowInZone, isValidDateKey, timeToMinutes } from "../utils/time.js";
 import { computeSlots } from "../utils/slots.js";
 import { getOccupiedCells } from "../utils/availability.js";
 import { buildBookingTimes } from "../utils/bookingTimes.js";
+import { notifyConfirmed, notifyCancelled, notifyRescheduled } from "../utils/notifications.js";
 import { parseListQuery } from "../utils/listQuery.js";
 import { toAdminAppointment } from "../utils/adminShape.js";
 import { NEXT_STATUSES, canTransition, buildStatusUpdate } from "../utils/transitions.js";
@@ -85,6 +86,10 @@ export async function updateAppointmentStatus(req, res) {
       message: "This booking was just changed by someone else. Please refresh.",
     });
   }
+
+  // Tell the customer (in the background; failures only go to the log)
+  if (next === "confirmed") notifyConfirmed(updated);
+  if (next === "cancelled") notifyCancelled(updated, "admin");
 
   res.json(toAdminAppointment(updated));
 }
@@ -199,6 +204,11 @@ export async function rescheduleAppointment(req, res) {
           startsAt: times.startsAt,
           cells: times.cells,
           rescheduledAt: new Date(),
+          // A new time means new reminders: forget any already sent for the old time
+          reminder24SentAt: null,
+          reminder3SentAt: null,
+          reminder24Attempts: 0,
+          reminder3Attempts: 0,
         },
         $inc: { rescheduleCount: 1 },
       },
@@ -211,6 +221,8 @@ export async function rescheduleAppointment(req, res) {
         message: "This booking was just changed by someone else. Please refresh.",
       });
     }
+
+    notifyRescheduled(updated, { date: appointment.date, startMinutes: appointment.startMinutes });
 
     return res.json(toAdminAppointment(updated));
   } catch (err) {

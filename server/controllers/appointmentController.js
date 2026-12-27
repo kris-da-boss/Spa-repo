@@ -2,6 +2,7 @@ import Appointment from "../models/Appointment.js";
 import Service from "../models/Service.js";
 import { validateBookingRequest, validateLookupRequest } from "../utils/validation.js";
 import { getCancellationStatus } from "../utils/cancellation.js";
+import { notifyBookingCreated, notifyCancelled } from "../utils/notifications.js";
 import { nowInZone, timeToMinutes, minutesToTime } from "../utils/time.js";
 import { cellsFor, computeSlots } from "../utils/slots.js";
 import { getSettings } from "../utils/settings.js";
@@ -127,6 +128,9 @@ export async function createAppointment(req, res) {
       holdsSlot: true,
     }));
 
+    // Emails go out in the background: they never delay or break the booking
+    notifyBookingCreated(appointment.toObject());
+
     return res.status(201).json(toPublicBooking(appointment));
   } catch (err) {
     if (isSlotTakenError(err)) return slotGone(res);
@@ -224,6 +228,8 @@ export async function cancelAppointment(req, res) {
       message: "This booking has already been cancelled.",
     });
   }
+
+  notifyCancelled(updated, "customer");
 
   res.json({
     ...toPublicBooking(updated),
