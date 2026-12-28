@@ -75,5 +75,8 @@ appointmentSchema.index(
 // Handy lookups: all bookings on a day, and upcoming bookings by status
 appointmentSchema.index({ date: 1, startMinutes: 1 });
 appointmentSchema.index({ status: 1, startsAt: 1 });
+// So "how many upcoming bookings does this customer have?" stays quick
+appointmentSchema.index({ "customer.email": 1, startsAt: 1 });
+appointmentSchema.index({ "customer.phone": 1, startsAt: 1 });
 
 export default mongoose.model("Appointment", appointmentSchema);

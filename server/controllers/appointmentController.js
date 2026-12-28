@@ -55,6 +55,10 @@ async function saveWithNewReference(buildDocument) {
   throw new Error("Could not create a unique booking reference");
 }
 
+// One customer (by email or phone number) may hold at most this many upcoming
+// bookings. It stops one person, or a script, from filling the whole diary.
+const MAX_UPCOMING_BOOKINGS_PER_CUSTOMER = 3;
+
 const slotGone = (res) =>
   res.status(409).json({
     code: "SLOT_UNAVAILABLE",
@@ -74,6 +78,22 @@ export async function createAppointment(req, res) {
   const service = await Service.findOne({ slug: data.serviceSlug, active: true }).lean();
   if (!service) {
     return res.status(404).json({ message: "That treatment is not available." });
+  }
+
+  // 2b. Is this customer already holding too many upcoming bookings?
+  const upcoming = await Appointment.countDocuments({
+    status: { $in: ["pending", "confirmed"] },
+    startsAt: { $gt: new Date() },
+    $or: [
+      { "customer.email": data.customer.email },
+      { "customer.phone": data.customer.phone },
+    ],
+  });
+  if (upcoming >= MAX_UPCOMING_BOOKINGS_PER_CUSTOMER) {
+    return res.status(429).json({
+      code: "TOO_MANY_BOOKINGS",
+      message: `You already have ${MAX_UPCOMING_BOOKINGS_PER_CUSTOMER} upcoming bookings. Please cancel one, or contact us to book more.`,
+    });
   }
 
   // 3. The FINAL availability check, using the same rules that built the list

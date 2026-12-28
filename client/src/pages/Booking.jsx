@@ -108,6 +108,9 @@ function Booking() {
         update({ time: null });
         setSlotNotice(err.message);
         setStep(3);
+      } else if (err.status === 429) {
+        // Too many bookings held, or too many attempts: the server explains
+        setSubmitError(err.message);
       } else if (err.status === 400) {
         // The server did not like a detail. Show its first explanation.
         const first = Object.values(err.errors || {})[0];

@@ -60,7 +60,8 @@ const request = (serviceSlug, date, time, n) => ({
   customer: {
     name: "Race Test",
     email: `race${n}@example.com`,
-    phone: "08030000000",
+    // a different number each time, so the "3 bookings per customer" limit is not triggered
+    phone: `0803000${String(n).padStart(4, "0")}`,
     notes: "Automated double-booking test",
   },
 });

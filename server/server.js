@@ -1,6 +1,8 @@
 import "dotenv/config"; // loads values from a local .env file (if there is one)
 import express from "express";
 import cors from "cors";
+import { securityHeaders } from "./middleware/securityHeaders.js";
+import { rateLimit } from "./middleware/rateLimit.js";
 import mongoose from "mongoose";
 import { connectDB } from "./config/db.js";
 import { seedServicesIfEmpty } from "./utils/seedServices.js";
@@ -22,6 +24,9 @@ app.disable("x-powered-by"); // do not advertise that this is Express
 // Render sits in front of our server, so trust its header to learn the visitor's real IP
 app.set("trust proxy", 1);
 const PORT = process.env.PORT || 5000;
+
+// ---- Safety headers on every answer ---------------------------------------------
+app.use(securityHeaders);
 
 // ---- CORS: which websites may call this API from a browser --------------------
 // CLIENT_URL can hold one address or several separated by commas, e.g.
@@ -59,6 +64,21 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+// Called by an outside timer to send due reminders (needs a secret)
+app.use("/api/cron", cronRouter);
+
+// ---- A general "slow down" for everything below (health and the timer are above) ----
+// 600 requests per visitor every 15 minutes: generous for real people (many phone
+// users can share one address on mobile networks), but it stops floods.
+app.use(
+  "/api",
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 600,
+    message: "Too many requests. Please wait a few minutes and try again.",
+  })
+);
+
 // The services API: /api/services and /api/services/:slug
 app.use("/api/services", servicesRouter);
 
@@ -68,9 +88,6 @@ app.use("/api/settings", settingsRouter);
 
 // Creating bookings
 app.use("/api/appointments", appointmentsRouter);
-
-// Called by an outside timer to send due reminders (needs a secret)
-app.use("/api/cron", cronRouter);
 
 // The homepage photos and videos (public)
 app.use("/api/media", mediaRouter);
