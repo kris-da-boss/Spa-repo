@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router-dom";
+import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import {
   LuArrowLeft,
   LuCheck,
@@ -23,6 +24,7 @@ function ServiceDetails() {
   // The :slug part of the address, e.g. "pedicure" from /services/pedicure
   const { slug } = useParams();
   const { status, services, findService } = useServices();
+  useDocumentTitle(status === "ready" ? findService(slug)?.name ?? "Treatment" : "Treatment");
 
   // Still loading (or it failed): show that, not "not found"
   if (status !== "ready") {

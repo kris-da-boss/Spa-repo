@@ -12,6 +12,7 @@ import SocialLinks from "../components/SocialLinks.jsx";
 import Button from "../components/Button.jsx";
 import Reveal from "../components/Reveal.jsx";
 import { business } from "../config/business.js";
+import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 
 const details = [
   { Icon: LuPhone, label: "Phone", value: business.phone, href: business.phoneLink },
@@ -20,6 +21,7 @@ const details = [
 ];
 
 function Contact() {
+  useDocumentTitle("Contact");
   // 0 = Sunday ... 6 = Saturday, read from the visitor's own clock
   const today = new Date().getDay();
 

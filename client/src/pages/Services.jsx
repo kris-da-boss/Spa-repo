@@ -1,4 +1,5 @@
 import { FaWhatsapp } from "react-icons/fa6";
+import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import Container from "../components/Container.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
 import ServiceCard from "../components/ServiceCard.jsx";
@@ -9,6 +10,7 @@ import { useServices } from "../context/ServicesContext.jsx";
 import { business } from "../config/business.js";
 
 function Services() {
+  useDocumentTitle("Services");
   const { services } = useServices();
 
   return (

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { LuArrowLeft, LuArrowRight, LuLoader, LuCheck } from "react-icons/lu";
 import Container from "../components/Container.jsx";
@@ -19,6 +20,7 @@ import { validateCustomer } from "../utils/validation.js";
 import { createBooking } from "../services/bookingApi.js";
 
 function Booking() {
+  useDocumentTitle("Book an appointment");
   // If the visitor came from a service page, the address looks like
   // /booking?service=pedicure, so we can pre-select that treatment.
   const navigate = useNavigate();

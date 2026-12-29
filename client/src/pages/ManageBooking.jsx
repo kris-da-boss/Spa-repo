@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { useLocation } from "react-router-dom";
 import {
   LuSearch,
@@ -29,6 +30,7 @@ function explain(err) {
 }
 
 function ManageBooking() {
+  useDocumentTitle("Manage your booking");
   // The confirmation page can pass the reference and email so nothing is retyped
   const prefill = useLocation().state || {};
 

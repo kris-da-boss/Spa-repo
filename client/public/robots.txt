@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+# Private pages that belong to one customer
+Disallow: /booking/confirmation
+Disallow: /manage-booking
+
+Sitemap: https://serenity-six-pi.vercel.app/sitemap.xml
